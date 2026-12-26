@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 
 import type { CrewlightClient } from "../src/daemon-client.js";
 import { executeIngestCommand } from "../src/commands/ingest.js";
+import { DaemonRejectedError } from "../src/daemon-client.js";
 import {
   createAntigravityProbeCommand,
   createSetupSnippets,
@@ -101,6 +102,44 @@ describe("platform ingest commands", () => {
     expect(capture.warnings).toEqual([]);
   });
 
+  it("reports when a hook ran, not when its event arrives", async () => {
+    const target = captureClient();
+    const hook = JSON.stringify({ session_id: "s", hook_event_name: "Stop" });
+    const run = (args: string[], json: string) =>
+      executeIngestCommand(
+        args,
+        target.client,
+        captureIo().io,
+        async () => json,
+        { startedAt: 1_234 },
+      );
+    await run(["claude-code"], hook);
+    await run(["codex-hook"], hook);
+    // A time the platform supplies is better.
+    await run(["cursor", "--event", "running", "--timestamp", "99"], "");
+    expect(target.events.map((event) => event.timestamp)).toEqual([
+      1_234, 1_234, 99,
+    ]);
+  });
+
+  it("suggests a restart when the daemon rejects an event", async () => {
+    const capture = captureIo();
+    const { client } = captureClient();
+    const code = await executeIngestCommand(
+      ["claude-code"],
+      {
+        ...client,
+        emit: () => Promise.reject(new DaemonRejectedError("Invalid event")),
+      },
+      capture.io,
+      async () => JSON.stringify({ hook_event_name: "Stop" }),
+    );
+    expect(code).toBe(0);
+    expect(capture.warnings).toEqual([
+      expect.stringContaining("restart the daemon"),
+    ]);
+  });
+
   it("keeps Claude prompt titles disabled by default", async () => {
     const capture = captureIo();
     const target = captureClient("off");
@@ -124,6 +163,7 @@ describe("platform ingest commands", () => {
         status: "running",
         title: "UserPromptSubmit",
         sessionId: "claude-prompt-default",
+        activity: { kind: "turn_started" },
       },
     ]);
     expect(JSON.stringify(target.events)).not.toContain("private prompt");
@@ -257,6 +297,7 @@ describe("platform ingest commands", () => {
         title: "Stop",
         sessionId: "codex-Stop",
         projectPath: "/tmp/demo",
+        activity: { kind: "turn_settled" },
       },
     ]);
     expect(JSON.stringify(target.events)).not.toContain("secret");
@@ -292,6 +333,7 @@ describe("platform ingest commands", () => {
         title: "Stop",
         sessionId: "codex-override",
         projectPath: "/tmp/demo",
+        activity: { kind: "turn_settled" },
       },
     ]);
     expect(JSON.stringify(target.events)).not.toContain("secret");
@@ -334,6 +376,7 @@ describe("platform ingest commands", () => {
           ...(_description === "missing hook_event_name"
             ? { sessionId: "payload-session" }
             : {}),
+          activity: { kind: "turn_settled" },
         },
       ]);
       expect(JSON.stringify(capture)).not.toContain("private");
@@ -397,6 +440,7 @@ describe("platform ingest commands", () => {
         taskTitle: "修复 dashboard",
         title: "UserPromptSubmit",
         sessionId: "codex-prompt-opt-in",
+        activity: { kind: "turn_started" },
       },
     ]);
     expect(target.capabilityRequests).toEqual(["dashboard"]);
@@ -405,14 +449,33 @@ describe("platform ingest commands", () => {
   });
 
   it.each([
-    ["SessionStart", "running", undefined],
-    ["UserPromptSubmit", "running", undefined],
-    ["PreToolUse", "using_tool", "Using tool: Bash"],
-    ["PermissionRequest", "waiting_permission", undefined],
-    ["PostToolUse", "running", undefined],
+    ["SessionStart", "running", undefined, undefined],
+    ["UserPromptSubmit", "running", undefined, { kind: "turn_started" }],
+    [
+      "PreToolUse",
+      "using_tool",
+      "Using tool: Bash",
+      { kind: "tool_started", toolName: "Bash" },
+    ],
+    [
+      "PermissionRequest",
+      "waiting_permission",
+      undefined,
+      {
+        kind: "permission_requested",
+        toolName: "Bash",
+        clearedByNextTool: true,
+      },
+    ],
+    [
+      "PostToolUse",
+      "running",
+      undefined,
+      { kind: "tool_finished", toolName: "Bash" },
+    ],
   ] as const)(
     "keeps stdout empty for a successful %s hook",
-    async (hookEventName, status, message) => {
+    async (hookEventName, status, message, activity) => {
       const capture = captureIo();
       const target = captureClient();
 
@@ -444,6 +507,7 @@ describe("platform ingest commands", () => {
           sessionId: `codex-${hookEventName}`,
           projectPath: "/tmp/demo",
           ...(message ? { message } : {}),
+          ...(activity ? { activity } : {}),
         },
       ]);
       expect(JSON.stringify(target.events)).not.toContain("secret");
@@ -460,7 +524,7 @@ describe("platform ingest commands", () => {
       ["claude-code"],
       target.client,
       capture.io,
-      async () => JSON.stringify({ hook_event_name: "SessionEnd" }),
+      async () => JSON.stringify({ hook_event_name: "PreCompact" }),
     );
     const invalidCode = await executeIngestCommand(
       ["codex", "{"],
@@ -683,6 +747,7 @@ describe("platform ingest commands", () => {
         status: "waiting_permission",
         title: "PermissionRequest",
         sessionId: "desktop-session",
+        activity: { kind: "permission_requested", clearedByNextTool: true },
       },
     ]);
     expectSilentCodexHook(capture);
@@ -1134,7 +1199,7 @@ describe("platform ingest commands", () => {
 });
 
 describe("setup snippet commands", () => {
-  it("prints the Claude Code snippet without SessionEnd", () => {
+  it("prints the Claude Code snippet with the events that end concurrent work", () => {
     const capture = captureIo();
     const snippets = createSetupSnippets(undefined, setupRuntime());
 
@@ -1152,7 +1217,14 @@ describe("setup snippet commands", () => {
     expect(capture.warnings[0]).toContain("crewlight doctor");
     expect(capture.warnings[0]).toContain("%USERPROFILE%");
     expect(snippets.claudeCode).toContain("UserPromptSubmit");
-    expect(snippets.claudeCode).not.toContain("SessionEnd");
+    expect(Object.keys(JSON.parse(snippets.claudeCode).hooks)).toEqual(
+      expect.arrayContaining([
+        "PostToolUseFailure",
+        "PostToolBatch",
+        "SubagentStop",
+        "SessionEnd",
+      ]),
+    );
     expect(snippets.claudeCode).toContain(
       "/usr/local/bin/node /workspace/Crewlight/packages/cli/dist/index.js ingest claude-code",
     );

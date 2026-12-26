@@ -2,6 +2,8 @@ export {
   AGENT_DISPLAY_MAX_LENGTH,
   AGENT_IDENTITY_MAX_LENGTH,
   AGENT_PATH_MAX_LENGTH,
+  AGENT_TOOL_NAME_MAX_LENGTH,
+  agentActivitySchema,
   agentEventInputSchema,
   agentEventSchema,
   agentSessionSchema,
@@ -10,6 +12,7 @@ export {
   agentSurfaceSchema,
   urgencySchema,
 } from "./schemas.js";
+export { createAgentActivity } from "./activity.js";
 export { defaultUrgency, normalizeAgentEvent } from "./normalize-event.js";
 export {
   ATTENTION_PRIORITY_ORDER,
@@ -32,6 +35,7 @@ export {
   type SessionStoreOptions,
 } from "./session-store.js";
 export type {
+  AgentActivity,
   AgentEvent,
   AgentEventInput,
   AgentSession,

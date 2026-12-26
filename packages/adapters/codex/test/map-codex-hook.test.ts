@@ -9,19 +9,41 @@ import {
 
 describe("Codex hook adapter", () => {
   it.each([
-    ["SessionStart", "running"],
-    ["UserPromptSubmit", "running"],
-    ["PreToolUse", "using_tool"],
-    ["PermissionRequest", "waiting_permission"],
-    ["PostToolUse", "running"],
-    ["Stop", "completed"],
-  ] as const)("maps %s to %s", (hookEventName, status) => {
+    ["SessionStart", "running", undefined],
+    ["UserPromptSubmit", "running", { kind: "turn_started" }],
+    [
+      "PreToolUse",
+      "using_tool",
+      { kind: "tool_started", callId: "call-1", toolName: "Bash" },
+    ],
+    [
+      "PermissionRequest",
+      "waiting_permission",
+      {
+        kind: "permission_requested",
+        toolName: "Bash",
+        clearedByNextTool: true,
+      },
+    ],
+    [
+      "PostToolUse",
+      "running",
+      { kind: "tool_finished", callId: "call-1", toolName: "Bash" },
+    ],
+    ["Stop", "completed", { kind: "turn_settled" }],
+    ["Interrupt", "idle", { kind: "turn_settled" }],
+    ["SessionEnd", "idle", { kind: "all_settled" }],
+  ] as const)("maps %s to %s", (hookEventName, status, activity) => {
     expect(
       mapCodexHook({
         session_id: "codex-session",
         cwd: "/workspace/demo",
         hook_event_name: hookEventName,
         tool_name: "Bash",
+        // Codex documents no call identifier on PermissionRequest.
+        ...(hookEventName === "PermissionRequest"
+          ? {}
+          : { tool_use_id: "call-1" }),
       }),
     ).toEqual({
       kind: "event",
@@ -35,6 +57,7 @@ describe("Codex hook adapter", () => {
         ...(hookEventName === "PreToolUse"
           ? { message: "Using tool: Bash" }
           : {}),
+        ...(activity ? { activity } : {}),
       },
     });
   });
@@ -79,6 +102,7 @@ describe("Codex hook adapter", () => {
         status: "completed",
         title: "Stop",
         sessionId: "override-session",
+        activity: { kind: "turn_settled" },
       },
     });
   });
@@ -98,6 +122,7 @@ describe("Codex hook adapter", () => {
         status: "completed",
         title: "Stop",
         sessionId: "thread-1",
+        activity: { kind: "turn_settled" },
       },
     });
   });
@@ -117,6 +142,7 @@ describe("Codex hook adapter", () => {
         status: "running",
         title: "UserPromptSubmit",
         sessionId: "prompt-session",
+        activity: { kind: "turn_started" },
       },
     });
     expect(
@@ -130,6 +156,7 @@ describe("Codex hook adapter", () => {
         taskTitle: "创建 temp 文件",
         title: "UserPromptSubmit",
         sessionId: "prompt-session",
+        activity: { kind: "turn_started" },
       },
     });
   });
@@ -182,6 +209,7 @@ describe("Codex hook adapter", () => {
           surface: "unknown",
           status: "completed",
           title: "Stop",
+          activity: { kind: "turn_settled" },
         },
       });
     },
@@ -215,6 +243,7 @@ describe("Codex hook adapter", () => {
         surface: "desktop",
         status: "completed",
         title: "Stop",
+        activity: { kind: "turn_settled" },
       },
     });
   });

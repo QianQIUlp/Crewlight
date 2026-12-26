@@ -77,10 +77,19 @@ When `--hook` is absent for backward compatibility, Crewlight falls back to the
 stdin event name and uses `surface=unknown`. Missing, malformed, or changed
 stdin does not block a valid explicit hook event.
 
+Crewlight also understands `Interrupt` and `SessionEnd`, both shown as `idle`.
+They end an open permission prompt that you interrupt or leave behind. The
+generated fragment omits them because older Codex versions may not know them. To
+add them, copy the `Stop` group and replace the event name in both places.
+
+Codex reports neither a denied tool call nor the end of a parallel batch, so
+Crewlight clears a Codex permission prompt when its call finishes, when the next
+tool starts, or when the turn stops.
+
 By default, the stdin payload is used only for the session ID, working
-directory, and a bounded tool name where useful. Crewlight does not read or
-retain prompts, `transcript_path`, tool input, tool response/output, assistant
-messages, or the complete payload.
+directory, tool call ID, subagent ID when present, and a bounded tool name.
+Crewlight does not read or retain prompts, `transcript_path`, tool input, tool
+response/output, assistant messages, or the complete payload.
 
 ### Optional prompt-preview task titles
 

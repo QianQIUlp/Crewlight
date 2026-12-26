@@ -13,9 +13,8 @@ Supported events include session and prompt starts, tool start/completion,
 permission requests, actionable notifications, turn completion, and API
 failure. Unsupported events are ignored.
 
-`SessionEnd` is intentionally ignored because mapping it to `idle` could
-overwrite a terminal-like session state. The setup snippet does not register
-that hook.
+`SessionEnd` maps to `idle`, which closes abandoned prompts and running work.
+The session store keeps a terminal-like state over that `idle`.
 
 When the daemon explicitly enables `--dashboard-task-titles prompt-preview`,
 Claude Code

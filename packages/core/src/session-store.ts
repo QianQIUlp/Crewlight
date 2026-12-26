@@ -1,4 +1,11 @@
-import type { AgentEvent, AgentSession, AgentStatus } from "./types.js";
+import type {
+  AgentActivity,
+  AgentEvent,
+  AgentSession,
+  AgentSource,
+  AgentStatus,
+} from "./types.js";
+import { WorkLedger } from "./work-ledger.js";
 
 const ACTIVE_STATUSES = new Set<AgentStatus>([
   "running",
@@ -20,12 +27,38 @@ const STABLE_EVENT_ID_PREFIX = "stable:";
 
 export interface SessionApplyResult {
   applied: boolean;
+  /** The event raised a permission prompt that was not already open. */
+  promptRaised?: true;
   session: AgentSession;
+  /** The event ended the main turn, even if other work hides that status. */
+  turnEnded?: true;
 }
 
 export interface SessionStoreOptions {
   sessionLimit?: number;
   stableEventIdLimit?: number;
+}
+
+type DescriptiveField =
+  | "sessionId"
+  | "projectPath"
+  | "workspaceName"
+  | "taskTitle"
+  | "remoteAlias";
+
+/** The main agent's own turn, independent of unfinished work beside it. */
+interface TurnState {
+  completedAt?: number;
+  error?: string;
+  startedAt?: number;
+  status: AgentStatus;
+  /** Newest event about the main turn. An older one must not move it back. */
+  updatedAt: number;
+}
+
+interface SessionWork {
+  ledger: WorkLedger;
+  turn: TurnState;
 }
 
 export class SessionStore {
@@ -34,6 +67,9 @@ export class SessionStore {
   readonly #sessionLimit: number;
   readonly #stableEventIdLimit: number;
   readonly #stableEventIds = new Map<string, Set<string>>();
+  readonly #work = new Map<string, SessionWork>();
+  /** Sources whose installed hooks were last seen not to report batches. */
+  readonly #coarseSources = new Set<AgentSource>();
   #stableEventIdCount = 0;
 
   constructor(options: SessionStoreOptions = {}) {
@@ -59,76 +95,85 @@ export class SessionStore {
     const stableEventIds = this.#stableEventIds.get(event.sessionKey);
     const stableEventId = isStableEventId(event.id);
 
+    const previousWork = this.#work.get(event.sessionKey);
+    const duplicate = stableEventId
+      ? stableEventIds?.has(event.id) === true
+      : recentEventIds?.includes(event.id) === true;
+    const previousTurn = previousWork?.turn;
+    const aboutTurn =
+      concernsTurn(event) && event.timestamp >= (previousTurn?.updatedAt ?? 0);
+
     if (
       current &&
-      ((stableEventId
-        ? stableEventIds?.has(event.id) === true
-        : recentEventIds?.includes(event.id) === true) ||
-        event.timestamp < current.lastEventAt ||
-        (TERMINAL_LIKE_STATUSES.has(current.status) &&
-          TERMINAL_HIDING_STATUSES.has(event.status)))
+      (duplicate ||
+        (event.activity === undefined &&
+          (!aboutTurn ||
+            hidesTerminalTurn(previousTurn?.status, event.status))))
     ) {
       return { applied: false, session: current };
     }
 
-    const active = ACTIVE_STATUSES.has(event.status);
-    const terminal = TERMINAL_LIKE_STATUSES.has(event.status);
-    const reopening = Boolean(
-      current && active && TERMINAL_LIKE_STATUSES.has(current.status),
-    );
-    const enteringTerminal =
-      terminal && (current === undefined || current.status !== event.status);
+    const ledger =
+      previousWork?.ledger ??
+      new WorkLedger({ coarseSignals: this.#coarseSources.has(event.source) });
+    const activity = event.activity ?? impliedActivity(event.status);
+    const promptRaised =
+      activity !== undefined &&
+      ledger.apply(activity, event.timestamp, {
+        turnCompleted: event.status === "completed",
+      });
+    this.#learnSignals(event.source, ledger);
+    // Any other event may still open or close work beside the turn.
+    const turn = aboutTurn
+      ? advanceTurn(previousTurn, event)
+      : (previousTurn ?? { status: "unknown", updatedAt: 0 });
+    const turnEnded =
+      TERMINAL_LIKE_STATUSES.has(turn.status) &&
+      turn.status !== previousTurn?.status;
+    const status = visibleStatus(turn, ledger);
+    const active = ACTIVE_STATUSES.has(status);
+    const newest = event.timestamp >= (current?.lastEventAt ?? 0);
+    // Under concurrency an event may not be what the session status is about.
+    const describesStatus =
+      event.status === status && (status === turn.status ? aboutTurn : newest);
+    const title = describesStatus
+      ? event.title
+      : current?.status === status
+        ? current.title
+        : undefined;
+    const lastMessage =
+      (describesStatus ? event.message : undefined) ?? current?.lastMessage;
+
+    // Late and subagent events may fill gaps but not relabel the session: a
+    // subagent can work in a different directory.
+    const describe = (key: DescriptiveField): Partial<AgentSession> => {
+      const value = aboutTurn
+        ? (event[key] ?? current?.[key])
+        : (current?.[key] ?? event[key]);
+      return value ? { [key]: value } : {};
+    };
 
     const session: AgentSession = {
       sessionKey: event.sessionKey,
       source: event.source,
       surface: event.surface,
-      status: event.status,
-      lastEventAt: event.timestamp,
-      ...((event.sessionId ?? current?.sessionId)
-        ? { sessionId: event.sessionId ?? current?.sessionId }
+      status,
+      lastEventAt: Math.max(event.timestamp, current?.lastEventAt ?? 0),
+      ...describe("sessionId"),
+      ...describe("projectPath"),
+      ...describe("workspaceName"),
+      ...describe("taskTitle"),
+      ...(title ? { title } : {}),
+      ...(lastMessage ? { lastMessage } : {}),
+      ...describe("remoteAlias"),
+      ...(turn.startedAt !== undefined ? { startedAt: turn.startedAt } : {}),
+      ...(!active && turn.completedAt !== undefined
+        ? { completedAt: turn.completedAt }
         : {}),
-      ...((event.projectPath ?? current?.projectPath)
-        ? { projectPath: event.projectPath ?? current?.projectPath }
-        : {}),
-      ...((event.workspaceName ?? current?.workspaceName)
-        ? { workspaceName: event.workspaceName ?? current?.workspaceName }
-        : {}),
-      ...((event.taskTitle ?? current?.taskTitle)
-        ? { taskTitle: event.taskTitle ?? current?.taskTitle }
-        : {}),
-      ...(event.title ? { title: event.title } : {}),
-      ...((event.message ?? current?.lastMessage)
-        ? { lastMessage: event.message ?? current?.lastMessage }
-        : {}),
-      ...((event.remoteAlias ?? current?.remoteAlias)
-        ? { remoteAlias: event.remoteAlias ?? current?.remoteAlias }
-        : {}),
-      ...(active
-        ? {
-            startedAt: reopening
-              ? event.timestamp
-              : (current?.startedAt ?? event.timestamp),
-          }
-        : current?.startedAt !== undefined
-          ? { startedAt: current.startedAt }
-          : {}),
-      ...(enteringTerminal
-        ? { completedAt: event.timestamp }
-        : !active && current?.completedAt !== undefined
-          ? { completedAt: current.completedAt }
-          : {}),
-      ...(event.status === "failed"
-        ? { error: event.message ?? event.title ?? "Agent failed" }
-        : event.status === "rate_limited"
-          ? {
-              error: event.message ?? event.title ?? "Agent rate limited",
-            }
-          : !active && event.status !== "completed" && current?.error
-            ? { error: current.error }
-            : {}),
+      ...(!active && turn.error !== undefined ? { error: turn.error } : {}),
     };
 
+    this.#work.set(event.sessionKey, { ledger, turn });
     this.#sessions.set(event.sessionKey, session);
     if (stableEventId) {
       const nextStableEventIds = stableEventIds ?? new Set<string>();
@@ -145,7 +190,21 @@ export class SessionStore {
       this.#recentEventIds.set(event.sessionKey, nextEventIds);
     }
     this.#evictToLimits(event.sessionKey);
-    return { applied: true, session };
+    return {
+      applied: true,
+      session,
+      ...(promptRaised ? { promptRaised } : {}),
+      ...(turnEnded ? { turnEnded } : {}),
+    };
+  }
+
+  /** One hook setup usually serves every session of a source. */
+  #learnSignals(source: AgentSource, ledger: WorkLedger): void {
+    if (ledger.signals === "coarse") {
+      this.#coarseSources.add(source);
+    } else if (ledger.signals === "batched") {
+      this.#coarseSources.delete(source);
+    }
   }
 
   #evictToLimits(justWrittenSessionKey: string): void {
@@ -192,6 +251,7 @@ export class SessionStore {
   #deleteSession(sessionKey: string): void {
     this.#sessions.delete(sessionKey);
     this.#recentEventIds.delete(sessionKey);
+    this.#work.delete(sessionKey);
     const stableEventIds = this.#stableEventIds.get(sessionKey);
     if (stableEventIds !== undefined) {
       this.#stableEventIdCount -= stableEventIds.size;
@@ -211,6 +271,106 @@ export class SessionStore {
       return compareSessionKeys(left.sessionKey, right.sessionKey);
     });
   }
+}
+
+function hidesTerminalTurn(
+  current: AgentStatus | undefined,
+  next: AgentStatus,
+): boolean {
+  return (
+    current !== undefined &&
+    TERMINAL_LIKE_STATUSES.has(current) &&
+    TERMINAL_HIDING_STATUSES.has(next)
+  );
+}
+
+function impliedActivity(status: AgentStatus): AgentActivity | undefined {
+  return TERMINAL_LIKE_STATUSES.has(status)
+    ? { kind: "turn_settled" }
+    : undefined;
+}
+
+/** Work beside the main agent says nothing about the main agent's turn. */
+function concernsTurn({ activity }: AgentEvent): boolean {
+  return (
+    activity?.scopeId === undefined && activity?.kind !== "permission_observed"
+  );
+}
+
+function nextTurnStatus(
+  current: AgentStatus | undefined,
+  event: AgentEvent,
+): AgentStatus {
+  const { activity } = event;
+
+  if (hidesTerminalTurn(current, event.status)) {
+    return current!;
+  }
+  if (
+    activity?.kind === "permission_requested" ||
+    (activity?.kind === "tool_started" && activity.callId !== undefined)
+  ) {
+    // The ledger supplies the more specific status while the work is open.
+    return "running";
+  }
+  return event.status;
+}
+
+function advanceTurn(
+  current: TurnState | undefined,
+  event: AgentEvent,
+): TurnState {
+  const { timestamp } = event;
+  const status = nextTurnStatus(current?.status, event);
+  if (current && status === current.status) {
+    // Repeated terminal reports keep the first timestamp and newest detail.
+    const error =
+      event.status === status ? turnError(status, event) : undefined;
+    return { ...current, updatedAt: timestamp, ...(error ? { error } : {}) };
+  }
+
+  const active = ACTIVE_STATUSES.has(status);
+  const terminal = TERMINAL_LIKE_STATUSES.has(status);
+  const reopening =
+    current !== undefined && TERMINAL_LIKE_STATUSES.has(current.status);
+  const startedAt = active
+    ? reopening
+      ? timestamp
+      : (current?.startedAt ?? timestamp)
+    : current?.startedAt;
+  const completedAt = terminal
+    ? timestamp
+    : active
+      ? undefined
+      : current?.completedAt;
+  const error =
+    turnError(status, event) ??
+    (active || status === "completed" ? undefined : current?.error);
+  return {
+    status,
+    updatedAt: timestamp,
+    ...(startedAt !== undefined ? { startedAt } : {}),
+    ...(completedAt !== undefined ? { completedAt } : {}),
+    ...(error ? { error } : {}),
+  };
+}
+
+function turnError(status: AgentStatus, event: AgentEvent): string | undefined {
+  if (status === "failed") {
+    return event.message ?? event.title ?? "Agent failed";
+  }
+  if (status === "rate_limited") {
+    return event.message ?? event.title ?? "Agent rate limited";
+  }
+  return undefined;
+}
+
+function visibleStatus(turn: TurnState, ledger: WorkLedger): AgentStatus {
+  if (ledger.waiting) {
+    return "waiting_permission";
+  }
+  const mayBeRunning = turn.status === "running" || turn.status === "unknown";
+  return mayBeRunning && ledger.busy ? "using_tool" : turn.status;
 }
 
 function positiveIntegerOption(

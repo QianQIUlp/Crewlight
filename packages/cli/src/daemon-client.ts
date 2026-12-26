@@ -13,6 +13,9 @@ function disabledDashboardCapabilities(): DashboardCapabilities {
   return { taskTitleMode: "off" };
 }
 
+/** The daemon answered, and refused the request. */
+export class DaemonRejectedError extends Error {}
+
 export interface CrewlightClient {
   dashboardCapabilities?(): Promise<DashboardCapabilities>;
   emit(event: AgentEventInput): Promise<IngestResult>;
@@ -168,7 +171,9 @@ export class DaemonClient implements CrewlightClient {
           typeof (body as { error?: unknown }).error === "string"
             ? (body as { error: string }).error
             : `HTTP ${response.status}`;
-        throw new Error(`Crewlight daemon rejected the request: ${message}`);
+        throw new DaemonRejectedError(
+          `Crewlight daemon rejected the request: ${message}`,
+        );
       }
 
       return body as T;

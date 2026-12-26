@@ -36,7 +36,7 @@ import type {
   AgentSurface,
 } from "@crewlight/core";
 
-import type { CrewlightClient } from "../daemon-client.js";
+import { DaemonRejectedError, type CrewlightClient } from "../daemon-client.js";
 import type { CommandIo, StdinReader } from "./types.js";
 
 const WARNING_PREFIX = "Crewlight ingest warning:";
@@ -108,7 +108,14 @@ async function deliverAdapterResult(
 
   try {
     await client.emit(result.event);
-  } catch {
+  } catch (error) {
+    if (error instanceof DaemonRejectedError) {
+      warn(
+        io,
+        "the daemon rejected the event, so it was not recorded. If Crewlight was updated, restart the daemon. The host workflow will continue.",
+      );
+      return 0;
+    }
     warn(
       io,
       "unable to deliver the event, so it was not recorded. Start the daemon with `crewlight daemon --notifier console`, then run `crewlight doctor`. The host workflow will continue.",
@@ -581,14 +588,37 @@ async function ingest(
   return 0;
 }
 
+export interface IngestOptions {
+  /**
+   * When the host ran this hook. Hooks are separate processes that can finish
+   * in another order than they started.
+   */
+  startedAt?: number;
+}
+
+function withEventTime(
+  client: CrewlightClient,
+  startedAt: number,
+): CrewlightClient {
+  return {
+    dashboardCapabilities: client.dashboardCapabilities?.bind(client),
+    sessions: () => client.sessions(),
+    emit: (event) =>
+      client.emit({ ...event, timestamp: event.timestamp ?? startedAt }),
+  };
+}
+
 export async function executeIngestCommand(
   args: readonly string[],
   client: CrewlightClient,
   io: CommandIo,
   readStdin: StdinReader,
+  { startedAt }: IngestOptions = {},
 ): Promise<number> {
+  const hookClient =
+    startedAt === undefined ? client : withEventTime(client, startedAt);
   try {
-    return await ingest(args, client, io, readStdin);
+    return await ingest(args, hookClient, io, readStdin);
   } catch {
     warn(
       io,
