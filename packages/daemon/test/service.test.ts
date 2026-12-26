@@ -157,4 +157,28 @@ describe("CrewlightService", () => {
       }),
     ).resolves.toMatchObject({ applied: true });
   });
+
+  it("announces a finished turn that a subagent prompt hides", async () => {
+    const kinds: string[] = [];
+    const service = new CrewlightService({
+      notifier: { notify: ({ kind }) => void kinds.push(kind) },
+    });
+    const event = {
+      source: "claude-code",
+      surface: "cli",
+      sessionId: "session",
+    } as const;
+    await service.ingest({
+      ...event,
+      status: "waiting_permission",
+      activity: { kind: "permission_requested", scopeId: "agent-1" },
+    });
+    const { session } = await service.ingest({
+      ...event,
+      status: "completed",
+      activity: { kind: "turn_settled" },
+    });
+    expect(session.status).toBe("waiting_permission");
+    expect(kinds).toEqual(["permission", "ready"]);
+  });
 });

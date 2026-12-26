@@ -77,15 +77,28 @@ stored or printed.
 namespaced by source and surface. Without a session ID, normalized project path
 is used as a stable fallback.
 
+A session can hold several pieces of unfinished work at once: parallel tool
+calls, and subagents that outlive the main turn. Adapters that can identify them
+attach an optional `activity` with opaque call and subagent IDs, and the store
+derives the visible status from a per-agent ledger:
+
+1. any unanswered permission prompt, from any agent: `waiting_permission`;
+2. otherwise the main agent's turn, shown as `using_tool` while a call is open.
+
+Subagent work never completes, reopens, or relabels the main turn. Adapters
+without `activity` keep the single-status behavior. The reasoning and its limits
+are recorded in
+[decision 0001](decisions/0001-concurrent-session-state.md).
+
 Active states are `running`, `using_tool`, `waiting_input`, and
 `waiting_permission`. Terminal-like states are `completed`, `failed`, and
 `rate_limited`. A terminal-like session cannot be hidden by `idle` or
 `unknown`; active activity can reopen it. Repeated terminal events do not
 refresh its ready window.
 
-Claude Code `SessionEnd` remains ignored. A stateless adapter cannot know
-whether sending `idle` would overwrite a more useful `completed`, `failed`, or
-`rate_limited` state already held by the daemon.
+Claude Code `SessionEnd` maps to `idle` and closes all remaining work, so a
+terminal closed at a prompt does not wait forever. The store, which knows the
+current state, keeps a `completed`, `failed`, or `rate_limited` turn.
 
 The daemon retains at most 1,000 sessions and 100,000 stable event IDs in
 memory for its process lifetime. There is no persisted history.
@@ -97,8 +110,8 @@ Companion, and local/remote sessions. It maps waiting states to
 `needs_action`, failures and rate limits to `error`, five-minute-silent active
 states to `stale`, recent completed turns to `ready`, and expired/idle/unknown
 states to `hidden`. Notifications occur only when entering a notification
-state; duplicate IDs, duplicate terminal events, and time-only stale/hidden
-changes do not notify.
+state, or when a distinct permission prompt joins one already open; duplicate
+IDs, duplicate terminal events, and time-only stale/hidden changes do not notify.
 
 ## Runtime interfaces
 

@@ -1,5 +1,7 @@
 import {
+  createAgentActivity,
   formatPromptPreviewTaskTitle,
+  AgentActivity,
   AgentEventInput,
   AgentStatus,
   AgentSurface,
@@ -9,6 +11,7 @@ import { codexHookInputSchema } from "./codex-hook-input.js";
 import type { CodexAdapterResult } from "./map-codex-notification.js";
 import { stableCodexTurnEventId } from "./map-codex-notification.js";
 
+/** Events in the generated setup snippet. */
 export const CODEX_HOOK_EVENT_NAMES = [
   "SessionStart",
   "UserPromptSubmit",
@@ -18,7 +21,12 @@ export const CODEX_HOOK_EVENT_NAMES = [
   "Stop",
 ] as const;
 
-export type CodexHookEventName = (typeof CODEX_HOOK_EVENT_NAMES)[number];
+/** Understood when configured by hand; newer than the oldest Codex hooks. */
+type OptionalCodexHookEventName = "Interrupt" | "SessionEnd";
+
+export type CodexHookEventName =
+  | (typeof CODEX_HOOK_EVENT_NAMES)[number]
+  | OptionalCodexHookEventName;
 
 export interface CodexHookAdapterOptions {
   promptPreview?: boolean;
@@ -31,6 +39,19 @@ const CODEX_HOOK_STATUS = new Map<CodexHookEventName, AgentStatus>([
   ["PermissionRequest", "waiting_permission"],
   ["PostToolUse", "running"],
   ["Stop", "completed"],
+  ["Interrupt", "idle"],
+  // The session store keeps a completed or failed turn over a later idle.
+  ["SessionEnd", "idle"],
+]);
+
+const CODEX_HOOK_ACTIVITY = new Map<CodexHookEventName, AgentActivity["kind"]>([
+  ["UserPromptSubmit", "turn_started"],
+  ["PreToolUse", "tool_started"],
+  ["PermissionRequest", "permission_requested"],
+  ["PostToolUse", "tool_finished"],
+  ["Stop", "turn_settled"],
+  ["Interrupt", "turn_settled"],
+  ["SessionEnd", "all_settled"],
 ]);
 
 export const CODEX_HOOK_TOOL_NAME_LIMIT = 120;
@@ -77,6 +98,7 @@ export function mapCodexHook(
     options.promptPreview && hookEventName === "UserPromptSubmit"
       ? formatPromptPreviewTaskTitle(payload.prompt)
       : undefined;
+  const activityKind = CODEX_HOOK_ACTIVITY.get(hookEventName);
   const event: AgentEventInput = {
     ...(hookEventName === "Stop" && payload.session_id && payload.turn_id
       ? { id: stableCodexTurnEventId(payload.session_id, payload.turn_id) }
@@ -90,6 +112,17 @@ export function mapCodexHook(
     ...(taskTitle ? { taskTitle } : {}),
     ...(status === "using_tool" && toolName
       ? { message: `Using tool: ${toolName}` }
+      : {}),
+    ...(activityKind
+      ? {
+          activity: createAgentActivity(activityKind, {
+            scopeId: payload.agent_id,
+            callId: payload.tool_use_id,
+            toolName,
+            // Codex has no event for a denied call or a finished batch.
+            clearedByNextTool: activityKind === "permission_requested",
+          }),
+        }
       : {}),
   };
 

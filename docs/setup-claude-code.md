@@ -55,11 +55,25 @@ The snippet registers:
 - `PermissionRequest`
 - `PreToolUse`
 - `PostToolUse`
+- `PostToolUseFailure`
+- `PostToolBatch`
+- `SubagentStop`
 - `Stop`
 - `StopFailure`
+- `SessionEnd`
 
-It intentionally does not register `SessionEnd`. Crewlight ignores that event
-to avoid replacing `completed`, `failed`, or `rate_limited` with `idle`.
+`PostToolBatch` and `SubagentStop` let Crewlight track parallel tool calls and
+background subagents separately. A denied tool call has no event of its own, so
+`PostToolBatch` is what clears its prompt. If you installed an earlier snippet,
+print it again and merge the new events. Without them Crewlight falls back to
+clearing prompts when the agent starts its next tool or ends its turn.
+
+On Claude Code 2.1.335 or later you can also register `Interrupt` with the same
+command, so that pressing `Esc` at a permission prompt clears it at once. The
+snippet leaves it out because older versions warn about unknown hook events.
+
+`SessionEnd` clears prompts and running work of a session you closed. It never
+replaces `completed`, `failed`, or `rate_limited`.
 
 The command hook does not return a permission decision. Delivery failures only
 produce a warning and return zero, so Crewlight does not block Claude Code or

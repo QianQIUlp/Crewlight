@@ -100,6 +100,16 @@ so SSH port forwarding works.
 
 **Fallback:** Unset `CREWLIGHT_HOST` so clients use the default endpoint.
 
+## Daemon rejects events after an update
+
+**Symptom:** Hooks warn that the daemon rejected the event, or sessions stop
+appearing although `crewlight doctor` reaches the daemon.
+
+**Likely cause:** The daemon was started before Crewlight was updated and does
+not know the newer event fields.
+
+**Fix:** Stop the daemon and start it again.
+
 ## Port conflict
 
 **Symptom:** Daemon startup says the selected address is already in use.

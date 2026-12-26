@@ -33,6 +33,10 @@ export interface AttentionInput {
   previousSession?: AgentSession;
   event?: AgentEvent;
   now: number;
+  /** A further prompt opened while the session was already waiting. */
+  promptRaised?: boolean;
+  /** The main turn ended, possibly while a subagent prompt hides that. */
+  turnEnded?: boolean;
 }
 
 function notificationKindForStatus(
@@ -70,13 +74,18 @@ export function evaluateAttention({
   previousSession,
   event,
   now,
+  promptRaised = false,
+  turnEnded = false,
 }: AttentionInput): AttentionEvaluation {
-  const notificationKind = notificationKindForStatus(currentSession.status);
+  const subject = turnEnded && event ? event.status : currentSession.status;
+  const notificationKind = notificationKindForStatus(subject);
   const shouldNotify = Boolean(
     event &&
-    event.status === currentSession.status &&
+    event.status === subject &&
     notificationKind &&
-    (previousSession === undefined ||
+    (promptRaised ||
+      turnEnded ||
+      previousSession === undefined ||
       previousSession.status !== currentSession.status),
   );
 

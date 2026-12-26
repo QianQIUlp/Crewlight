@@ -1,6 +1,7 @@
 import type { z } from "zod";
 
 import type {
+  agentActivitySchema,
   agentEventInputSchema,
   agentEventSchema,
   agentSessionSchema,
@@ -10,6 +11,7 @@ import type {
   urgencySchema,
 } from "./schemas.js";
 
+export type AgentActivity = z.infer<typeof agentActivitySchema>;
 export type AgentStatus = z.infer<typeof agentStatusSchema>;
 export type AgentSource = z.infer<typeof agentSourceSchema>;
 export type AgentSurface = z.infer<typeof agentSurfaceSchema>;

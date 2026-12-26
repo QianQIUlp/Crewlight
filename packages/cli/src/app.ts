@@ -1,5 +1,7 @@
 import { createRequire } from "node:module";
 
+import { isLoopbackHost } from "@crewlight/daemon";
+
 import { DaemonClient } from "./daemon-client.js";
 import { executeDaemonCommand } from "./commands/daemon.js";
 import { executeDemoCommand } from "./commands/demo.js";
@@ -46,6 +48,11 @@ Usage:
   crewlight run [--source generic-cli] [--cwd PATH] -- <command> [args...]
 `;
 
+/** Another machine's clock may be off, so its daemon uses its own. */
+function sharesDaemonClock({ CREWLIGHT_HOST: host }: NodeJS.ProcessEnv) {
+  return host === undefined || host === "localhost" || isLoopbackHost(host);
+}
+
 export async function main(
   args: readonly string[] = process.argv.slice(2),
   io: CommandIo = consoleIo,
@@ -68,6 +75,9 @@ export async function main(
           new DaemonClient(),
           io,
           readStdin,
+          sharesDaemonClock(process.env)
+            ? { startedAt: Math.floor(performance.timeOrigin) }
+            : {},
         );
       case "setup":
         return executeSetupCommand(commandArgs, io);

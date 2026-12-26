@@ -31,7 +31,8 @@ export class CrewlightService {
   async ingest(input: AgentEventInput): Promise<IngestResult> {
     const event = normalizeAgentEvent(input);
     const previousSession = this.#sessions.get(event.sessionKey);
-    const { applied, session } = this.#sessions.applyWithResult(event);
+    const { applied, promptRaised, session, turnEnded } =
+      this.#sessions.applyWithResult(event);
 
     if (applied) {
       const attention = evaluateAttention({
@@ -39,6 +40,8 @@ export class CrewlightService {
         previousSession,
         event,
         now: Date.now(),
+        ...(promptRaised ? { promptRaised } : {}),
+        ...(turnEnded ? { turnEnded } : {}),
       });
       try {
         if (attention.shouldNotify && attention.notificationKind) {
