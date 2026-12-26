@@ -10,7 +10,8 @@ import { ZodError } from "zod";
 
 import type { DaemonListenConfig } from "./config.js";
 import { handleDashboardRequest, type DashboardOptions } from "./dashboard.js";
-import { CrewlightService } from "./service.js";
+import { CrewlightService, ServiceClosedError } from "./service.js";
+import type { ListeningAddress } from "./state-dir.js";
 
 export interface DaemonServerOptions {
   dashboard?: DashboardOptions;
@@ -18,6 +19,7 @@ export interface DaemonServerOptions {
 
 const MAX_EVENT_BODY_BYTES = 64 * 1_024;
 export const EVENT_BODY_TIMEOUT_MS = 2_000;
+const CLOSE_GRACE_MS = 1_000;
 
 class EventBodyTooLargeError extends Error {}
 class EventBodyTimeoutError extends Error {}
@@ -241,6 +243,12 @@ async function handleRequest(
       const result = await service.ingest(eventInput as AgentEventInput);
       sendJson(response, result.applied ? 202 : 200, result);
     } catch (error) {
+      if (error instanceof ServiceClosedError) {
+        // An answer would tell the hook that its event was handled.
+        request.socket.destroy();
+        return;
+      }
+
       if (error instanceof ZodError) {
         sendJson(response, 400, { error: "Invalid event" });
         return;
@@ -257,6 +265,8 @@ async function handleRequest(
 export function createDaemonServer(
   service: CrewlightService = new CrewlightService(),
   options: DaemonServerOptions = {},
+  /** Requests wait for this. */
+  ready: Promise<void> = Promise.resolve(),
 ): Server {
   const startedAt = Date.now();
   // Taken from the bound address, not an option, so that no caller can lose the
@@ -268,8 +278,9 @@ export function createDaemonServer(
       return;
     }
 
-    void handleRequest(request, response, service, options, startedAt).catch(
-      () => {
+    void ready
+      .then(() => handleRequest(request, response, service, options, startedAt))
+      .catch(() => {
         if (response.writableEnded) {
           return;
         }
@@ -280,8 +291,7 @@ export function createDaemonServer(
         }
 
         response.destroy();
-      },
-    );
+      });
   });
   server.on("listening", () => {
     const address = server.address();
@@ -296,6 +306,8 @@ export function createDaemonServer(
 export interface DaemonInstance {
   host: string;
   port: number;
+  /** The bound address, which `host` may only name. */
+  listening: ListeningAddress;
   server: Server;
   url: string;
   close(): Promise<void>;
@@ -312,7 +324,9 @@ export async function startDaemon(
     );
   }
 
-  const server = createDaemonServer(service, options);
+  let acceptRequests: () => void = () => undefined;
+  const ready = new Promise<void>((resolve) => (acceptRequests = resolve));
+  const server = createDaemonServer(service, options, ready);
 
   await new Promise<void>((resolve, reject) => {
     const onError = (error: Error) => reject(error);
@@ -328,6 +342,8 @@ export async function startDaemon(
     server.close();
     throw new Error("Unable to determine daemon address");
   }
+  await service.restore(address);
+  acceptRequests();
 
   const host = config.host;
   const port = address.port;
@@ -336,11 +352,21 @@ export async function startDaemon(
   return {
     host,
     port,
+    listening: address,
     server,
     url,
-    close: () =>
-      new Promise<void>((resolve, reject) => {
+    close: async () => {
+      // Once the port is free another daemon may own the saved state, so this
+      // one must be done with it. Requests in progress still get their answer.
+      await service.close();
+      const forced = setTimeout(
+        () => server.closeAllConnections(),
+        CLOSE_GRACE_MS,
+      );
+      await new Promise<void>((resolve, reject) => {
         server.close((error) => (error ? reject(error) : resolve()));
-      }),
+      });
+      clearTimeout(forced);
+    },
   };
 }

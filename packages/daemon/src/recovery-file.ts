@@ -97,6 +97,12 @@ export class RecoveryFile {
     return this.#tail;
   }
 
+  /** Deletes the snapshot and everything a killed process left of it. */
+  async remove(): Promise<void> {
+    await fs.rm(this.#path, { force: true });
+    await this.#sweepLeftovers();
+  }
+
   /** Waits for accepted saves; later ones do nothing. */
   close(): Promise<void> {
     this.#closed = true;
@@ -140,8 +146,7 @@ export class RecoveryFile {
     await this.#rename(this.#tempPath, this.#path);
   }
 
-  // Not done in load(), which a second daemon may call before it finds the port
-  // taken: it must not delete the temp file the first one is writing.
+  // Not done in load(), which stays read-only.
   async #sweepLeftovers(): Promise<void> {
     if (this.#sweptLeftovers) {
       return;

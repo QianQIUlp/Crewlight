@@ -60,7 +60,9 @@ session or hides a future turn.
 Desktop may persist bounded local UI preferences such as theme, density, last
 section, companion visibility, auto-start, locale (`system`, `en`, `zh-CN`),
 and `readyDismissedBefore`. It does not persist prompts, transcripts, raw
-events, tool I/O, private agent payloads, or session history.
+events, tool I/O, private agent payloads, or session history. The daemon, not
+Desktop, saves unfinished sessions; see
+[decision 0002](../decisions/0002-crash-recovery.md).
 
 ## Accessibility and Remote
 

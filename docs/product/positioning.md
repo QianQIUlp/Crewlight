@@ -53,4 +53,6 @@ Crewlight continues to avoid forwarding:
 
 The only persisted desktop data is bounded local UI preference data such as
 theme, density, locale, selected section, companion visibility, readiness
-dismissal timestamp, and service auto-start preference.
+dismissal timestamp, and service auto-start preference. The local service also
+saves unfinished sessions so that a restart does not lose them; a session is
+removed when it ends, and no history is kept.

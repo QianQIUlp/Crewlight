@@ -16,7 +16,7 @@ function containsUnsafeSingleLineCharacter(value: string): boolean {
 
 // Identity and path values participate in hashing or deduplication. Reject
 // unsafe characters instead of deleting them and aliasing distinct inputs.
-const identityStringSchema = z
+export const identityStringSchema = z
   .string()
   .min(1)
   .max(AGENT_IDENTITY_MAX_LENGTH)
@@ -35,7 +35,7 @@ const projectPathSchema = z
     message: "Project paths must not contain control characters",
   });
 const displayStringSchema = z.string().min(1).max(AGENT_DISPLAY_MAX_LENGTH);
-const toolNameSchema = z
+export const toolNameSchema = z
   .string()
   .min(1)
   .max(AGENT_TOOL_NAME_MAX_LENGTH)
@@ -93,7 +93,7 @@ export const agentSurfaceSchema = z.enum([
 
 export const urgencySchema = z.enum(["low", "normal", "high"]);
 
-const timestampSchema = z
+export const timestampSchema = z
   .number()
   .int()
   .nonnegative()
@@ -188,5 +188,7 @@ export const agentSessionSchema = z
     lastMessage: displayStringSchema.optional(),
     error: displayStringSchema.optional(),
     remoteAlias: identityStringSchema.optional(),
+    /** Restored after a daemon restart; no event has confirmed it since. */
+    recovered: z.literal(true).optional(),
   })
   .strict();

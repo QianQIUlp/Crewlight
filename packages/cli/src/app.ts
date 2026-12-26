@@ -27,7 +27,7 @@ const CREWLIGHT_VERSION =
 const USAGE = `Crewlight v${CREWLIGHT_VERSION}
 
 Usage:
-  crewlight daemon [--host HOST] [--port PORT] [--notifier KIND] [--dashboard] [--managed-stdio] [--dashboard-task-titles prompt-preview]
+  crewlight daemon [--host HOST] [--port PORT] [--notifier KIND] [--dashboard] [--managed-stdio] [--dashboard-task-titles prompt-preview] [--recovery on|off]
   crewlight demo [multi-agent]
   crewlight demo --scenario multi-agent
   crewlight doctor [--json] [--notifier KIND]

@@ -67,7 +67,10 @@ Linux/macOS 继续参加源码验证，但不发布 v0.5 原生二进制。
 内容。手工合并配置仍是产品使用说明的一部分。
 
 Daemon 默认只监听 loopback，内存上限为 1,000 个 session 与 100,000 个稳定
-事件 ID；没有云服务或持久化 session 历史。
+事件 ID。未结束的 session 还会保存到本地文件，daemon 重启后仍能看到正在等你的
+agent，session 结束即移除。文件只含状态、项目路径、工作区名、主机名、工具名和
+不透明 ID，不含 prompt 或工具内容，可用 `crewlight daemon --recovery off` 关闭。
+没有云服务，也不保存 session 历史。
 
 更多信息：
 

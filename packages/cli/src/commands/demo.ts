@@ -156,7 +156,7 @@ export async function executeDemoCommand(
   io.write("Companion (source checkout): pnpm companion:dev");
   io.write("Refresh demo sessions: crewlight demo multi-agent");
   io.write(
-    "Clear demo sessions: restart the Crewlight daemon; all sessions are in memory.",
+    "Clear demo sessions: restart the daemon once with `crewlight daemon --recovery off`.",
   );
   io.write(
     "These sessions are synthetic local demo data; no real agent telemetry was used.",

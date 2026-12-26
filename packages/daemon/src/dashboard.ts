@@ -262,6 +262,9 @@ export function getDashboardTaskTitle(
 }
 
 export function getDashboardActivityLabel(session: AgentSession): string {
+  if (session.recovered) {
+    return "Restored after restart";
+  }
   return (
     (session.title ? ACTIVITY_LABELS[session.title] : undefined) ??
     STATUS_ACTIVITY_LABELS[session.status]

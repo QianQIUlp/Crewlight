@@ -47,11 +47,30 @@ export function resolveStateDirectory(
     : path.join(home, ".local", "state", "crewlight");
 }
 
-// The port is the daemon's single-instance lock, so it also names its state.
-export function recoveryFileName(port: number): string {
-  return `sessions-${port}.json`;
+/** Where a daemon listens, as reported by the bound socket. */
+export interface ListeningAddress {
+  address: string;
+  port: number;
 }
 
-export function spoolDirectoryName(port: number): string {
-  return `spool-${port}`;
+/** Addresses that a client using 127.0.0.1 reaches. */
+const DEFAULT_ADDRESSES = new Set(["127.0.0.1", "0.0.0.0", "::"]);
+
+/**
+ * A listening address belongs to one process at a time, which makes it the lock
+ * for the state named after it. A port alone does not: 127.0.0.1 and ::1 can
+ * serve the same one.
+ */
+function stateName({ address, port }: ListeningAddress): string {
+  return DEFAULT_ADDRESSES.has(address)
+    ? String(port)
+    : `${port}-${address.replace(/[^\w.]/gu, "_")}`;
+}
+
+export function recoveryFileName(listening: ListeningAddress): string {
+  return `sessions-${stateName(listening)}.json`;
+}
+
+export function spoolDirectoryName(listening: ListeningAddress): string {
+  return `spool-${stateName(listening)}`;
 }
