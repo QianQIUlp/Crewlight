@@ -4,6 +4,8 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import "./windows-powershell-env.mjs";
+
 const root = fileURLToPath(new URL("..", import.meta.url));
 const packageJson = JSON.parse(
   await readFile(join(root, "package.json"), "utf8"),

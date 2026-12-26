@@ -4,6 +4,8 @@ import { chmod, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import "./windows-powershell-env.mjs";
+
 const root = fileURLToPath(new URL("..", import.meta.url));
 const policy = JSON.parse(
   await readFile(join(root, "release-policy.json"), "utf8"),

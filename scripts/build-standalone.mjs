@@ -14,6 +14,8 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import postject from "postject";
 
+import "./windows-powershell-env.mjs";
+
 const { inject } = postject;
 const root = fileURLToPath(new URL("..", import.meta.url));
 const packageJson = JSON.parse(
