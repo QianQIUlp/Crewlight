@@ -39,3 +39,9 @@ export {
   sortDashboardSessions,
 } from "./dashboard.js";
 export { CrewlightService, type IngestResult } from "./service.js";
+export {
+  clearSessionRecovery,
+  SessionRecovery,
+  type SessionRecoveryOptions,
+} from "./session-recovery.js";
+export { resolveStateDirectory, type ListeningAddress } from "./state-dir.js";

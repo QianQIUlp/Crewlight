@@ -93,7 +93,7 @@ const shared = {
         label: "AGGREGATE",
         title: "Group current sessions locally",
         body: "The daemon validates events and groups them with namespaced Crewlight session keys.",
-        note: "In memory · loopback by default",
+        note: "Local only · loopback by default",
       },
       {
         index: "04",
@@ -166,7 +166,7 @@ const shared = {
     ],
     dataTitle: "Current state has a clear lifetime.",
     dataBody:
-      "The daemon keeps a bounded in-memory view of up to 1,000 sessions and 100,000 stable event IDs. The view disappears when the process stops; only bounded local interface preferences persist.",
+      "The daemon keeps a bounded in-memory view of up to 1,000 sessions and 100,000 stable event IDs. Unfinished sessions are saved locally so a restart does not lose them, and removed when they end; no session history is kept.",
     previewNote:
       "Prompt Preview is off by default and never forwards or retains the complete prompt.",
   },
@@ -379,7 +379,7 @@ function makeCopy(language: "en" | "zh") {
             "Crewlight 帮你注意当前本地活动，并在编排、监控和云历史之前停止。",
           dataTitle: "当前状态有明确生命周期",
           dataBody:
-            "daemon 默认在内存中保留最多 1,000 个 session 与 100,000 个稳定事件 ID；进程停止后视图消失，只持久化有限的本地界面偏好。",
+            "daemon 默认在内存中保留最多 1,000 个 session 与 100,000 个稳定事件 ID；未结束的 session 会保存在本地，重启不丢失，结束即移除；不保存 session 历史。",
           previewNote: "Prompt Preview 默认关闭，不转发或保存完整 prompt。",
         }
       : shared.boundaries,

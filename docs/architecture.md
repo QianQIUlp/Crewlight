@@ -41,7 +41,7 @@ notification policy, UI, or platform permission decisions.
 
 - `@crewlight/core`: schemas, normalized types, session key derivation, and
   in-memory session aggregation.
-- `@crewlight/daemon`: local HTTP receiver, process-lifetime state, optional
+- `@crewlight/daemon`: local HTTP receiver, session state and its recovery, optional
   browser dashboard, and daemon configuration.
 - `@crewlight/notifier`: safe console, OS, and no-op outputs. Attention policy
   lives only in `@crewlight/core`.
@@ -101,7 +101,16 @@ terminal closed at a prompt does not wait forever. The store, which knows the
 current state, keeps a `completed`, `failed`, or `rate_limited` turn.
 
 The daemon retains at most 1,000 sessions and 100,000 stable event IDs in
-memory for its process lifetime. There is no persisted history.
+memory. Unfinished sessions are also saved to
+`<state directory>/sessions-<port>.json` before their event is acknowledged (a
+daemon that does not serve `127.0.0.1` adds its address to the name), and
+restored at startup with `recovered: true` until an event confirms them. There
+is no persisted history. See
+[decision 0002](decisions/0002-crash-recovery.md).
+
+The state directory is `$XDG_STATE_HOME/crewlight` or `~/.local/state/crewlight`
+on Linux, `~/Library/Application Support/Crewlight/state` on macOS, and
+`%LOCALAPPDATA%\Crewlight\state` on Windows. `CREWLIGHT_STATE_DIR` overrides it.
 
 ## Attention contract
 
@@ -149,6 +158,6 @@ They produce safe warnings and cannot fail daemon startup or event ingestion.
 
 ## Deferred architecture
 
-Persistence, SSE/WebSocket broadcasting, session cleanup, IDE extensions,
+Session history, SSE/WebSocket broadcasting, session cleanup, IDE extensions,
 automatic Cursor lifecycle observation, and broader Codex lifecycle
 observation remain deferred.

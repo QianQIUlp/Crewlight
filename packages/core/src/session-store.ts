@@ -5,6 +5,10 @@ import type {
   AgentSource,
   AgentStatus,
 } from "./types.js";
+import {
+  unfinishedSessionSchema,
+  type UnfinishedSession,
+} from "./unfinished-session.js";
 import { WorkLedger } from "./work-ledger.js";
 
 const ACTIVE_STATUSES = new Set<AgentStatus>([
@@ -256,6 +260,87 @@ export class SessionStore {
     if (stableEventIds !== undefined) {
       this.#stableEventIdCount -= stableEventIds.size;
       this.#stableEventIds.delete(sessionKey);
+    }
+  }
+
+  /** Whether losing this session now would lose work still in progress. */
+  isUnfinished(sessionKey: string): boolean {
+    const session = this.#sessions.get(sessionKey);
+    return (
+      session !== undefined &&
+      (ACTIVE_STATUSES.has(session.status) ||
+        this.#work.get(sessionKey)?.ledger.busy === true)
+    );
+  }
+
+  exportUnfinished(): UnfinishedSession[] {
+    return this.list()
+      .filter(({ sessionKey }) => this.isUnfinished(sessionKey))
+      .map((session) => {
+        const { ledger, turn } = this.#work.get(session.sessionKey)!;
+        const { error: _error, ...safeTurn } = turn;
+        return {
+          session: {
+            sessionKey: session.sessionKey,
+            source: session.source,
+            surface: session.surface,
+            lastEventAt: session.lastEventAt,
+            ...(session.sessionId ? { sessionId: session.sessionId } : {}),
+            ...(session.projectPath
+              ? { projectPath: session.projectPath }
+              : {}),
+            ...(session.workspaceName
+              ? { workspaceName: session.workspaceName }
+              : {}),
+            ...(session.remoteAlias
+              ? { remoteAlias: session.remoteAlias }
+              : {}),
+          },
+          turn: safeTurn,
+          work: ledger.snapshot(),
+        };
+      });
+  }
+
+  /**
+   * Adds sessions exported by an earlier process. Entries come from disk, so
+   * anything invalid, outdated or already known is skipped.
+   */
+  restoreUnfinished(
+    entries: readonly unknown[],
+    options: { maxAgeMs: number; now: number },
+  ): void {
+    const { maxAgeMs, now } = options;
+    for (const entry of entries) {
+      const parsed = unfinishedSessionSchema.safeParse(entry);
+      if (
+        !parsed.success ||
+        now - parsed.data.session.lastEventAt > maxAgeMs ||
+        this.#sessions.has(parsed.data.session.sessionKey)
+      ) {
+        continue;
+      }
+      const { session, turn, work } = parsed.data;
+      const ledger = WorkLedger.restore(work, now, {
+        coarseSignals: this.#coarseSources.has(session.source),
+      });
+      this.#learnSignals(session.source, ledger);
+      const status = visibleStatus(turn, ledger);
+      this.#work.set(session.sessionKey, {
+        ledger,
+        turn: { ...turn, updatedAt: Math.min(turn.updatedAt, now) },
+      });
+      this.#sessions.set(session.sessionKey, {
+        ...session,
+        status,
+        lastEventAt: Math.min(session.lastEventAt, now),
+        ...(turn.startedAt !== undefined ? { startedAt: turn.startedAt } : {}),
+        ...(!ACTIVE_STATUSES.has(status) && turn.completedAt !== undefined
+          ? { completedAt: turn.completedAt }
+          : {}),
+        recovered: true,
+      });
+      this.#evictToLimits(session.sessionKey);
     }
   }
 

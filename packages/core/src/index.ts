@@ -34,6 +34,10 @@ export {
   type SessionApplyResult,
   type SessionStoreOptions,
 } from "./session-store.js";
+export {
+  unfinishedSessionSchema,
+  type UnfinishedSession,
+} from "./unfinished-session.js";
 export type {
   AgentActivity,
   AgentEvent,

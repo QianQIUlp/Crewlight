@@ -1,4 +1,5 @@
 import type { AgentActivity } from "./types.js";
+import type { WorkSnapshot } from "./unfinished-session.js";
 
 const MAIN_SCOPE = "";
 const OPEN_CALL_LIMIT = 256;
@@ -62,6 +63,70 @@ export class WorkLedger {
    */
   get signals(): "batched" | "coarse" | undefined {
     return this.#signals;
+  }
+
+  static restore(
+    snapshot: WorkSnapshot,
+    now: number,
+    options: { coarseSignals?: boolean } = {},
+  ): WorkLedger {
+    const ledger = new WorkLedger(options);
+    // A clock that was set back must not make new events look late.
+    const past = (timestamp: number) => Math.min(timestamp, now);
+    for (const {
+      id = MAIN_SCOPE,
+      settledAt,
+      calls,
+      waits,
+    } of snapshot.scopes) {
+      ledger.#scopes.set(id, {
+        settledAt: past(settledAt),
+        calls: new Map(
+          calls.map(({ id: callId, openedAt, toolName }) => [
+            callId,
+            { openedAt: past(openedAt), ...(toolName ? { toolName } : {}) },
+          ]),
+        ),
+        waits: waits.map(({ candidates, requestedAt, toolName, ...wait }) => ({
+          ...wait,
+          candidates: new Set(candidates),
+          requestedAt: past(requestedAt),
+          ...(toolName ? { toolName } : {}),
+        })),
+      });
+    }
+    if (snapshot.observed) {
+      ledger.#observed = new Set(
+        snapshot.observed.map(({ scopeId, callId }) =>
+          callKey(scopeId ?? MAIN_SCOPE, callId),
+        ),
+      );
+    }
+    ledger.#signals = snapshot.signals;
+    return ledger;
+  }
+
+  snapshot(): WorkSnapshot {
+    return {
+      scopes: [...this.#scopes].map(([key, scope]) => ({
+        ...(key === MAIN_SCOPE ? {} : { id: key }),
+        settledAt: Math.max(scope.settledAt, this.#allSettledAt),
+        calls: [...scope.calls].map(([id, call]) => ({ id, ...call })),
+        waits: scope.waits.map((wait) => ({
+          ...wait,
+          candidates: [...wait.candidates],
+        })),
+      })),
+      ...(this.#observed
+        ? {
+            observed: [...this.#observed].map((key) => {
+              const [scopeId, callId] = JSON.parse(key) as [string, string];
+              return { ...(scopeId === MAIN_SCOPE ? {} : { scopeId }), callId };
+            }),
+          }
+        : {}),
+      ...(this.#signals ? { signals: this.#signals } : {}),
+    };
   }
 
   get waiting(): boolean {

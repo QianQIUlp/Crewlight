@@ -1,10 +1,13 @@
 import { parseArgs } from "node:util";
 
 import {
+  clearSessionRecovery,
   CrewlightService,
   formatDaemonUrl,
   isLoopbackHost,
   resolveDaemonConfig,
+  resolveStateDirectory,
+  SessionRecovery,
   startDaemon,
   type DaemonConfig,
   type DashboardTaskTitleMode,
@@ -25,6 +28,7 @@ export interface DaemonCommandOptions {
   dashboard: boolean;
   dashboardTaskTitleMode: DashboardTaskTitleMode;
   managedStdio: boolean;
+  recovery: boolean;
 }
 
 export function resolveDaemonCommandOptions(
@@ -40,6 +44,7 @@ export function resolveDaemonCommandOptions(
       host: { type: "string" },
       notifier: { type: "string" },
       port: { type: "string" },
+      recovery: { type: "string", default: "on" },
     },
     strict: true,
   });
@@ -69,6 +74,10 @@ export function resolveDaemonCommandOptions(
     );
   }
 
+  if (values.recovery !== "on" && values.recovery !== "off") {
+    throw new Error("Unsupported --recovery value. Use `on` or `off`.");
+  }
+
   if (values.dashboard && !isLoopbackHost(config.host)) {
     throw new Error(
       "The Crewlight dashboard requires --host 127.0.0.1 or --host ::1.",
@@ -80,7 +89,16 @@ export function resolveDaemonCommandOptions(
     dashboard: values.dashboard,
     dashboardTaskTitleMode,
     managedStdio: values["managed-stdio"],
+    recovery: values.recovery === "on",
   };
+}
+
+function stateDirectory(): string | undefined {
+  try {
+    return resolveStateDirectory();
+  } catch {
+    return undefined;
+  }
 }
 
 export async function executeDaemonCommand(
@@ -89,7 +107,17 @@ export async function executeDaemonCommand(
 ): Promise<number> {
   const options = resolveDaemonCommandOptions(args);
   const { config } = options;
+  const directory = stateDirectory();
+  const recoveryOptions = directory && { directory, warn: io.warn };
+  if (options.recovery && !recoveryOptions) {
+    io.warn(
+      "Crewlight warning: sessions will not survive a restart, because no state directory was found. Set CREWLIGHT_STATE_DIR to an absolute path.",
+    );
+  }
   const service = new CrewlightService({
+    ...(options.recovery && recoveryOptions
+      ? { recovery: new SessionRecovery(recoveryOptions) }
+      : {}),
     notifier: createNotifier(config.notifier, {
       warning: io.warn,
     }),
@@ -140,6 +168,13 @@ export async function executeDaemonCommand(
       );
     }
     throw error;
+  }
+
+  // Only now does this process own the address, and with it the saved state.
+  if (!options.recovery && recoveryOptions) {
+    await clearSessionRecovery(recoveryOptions, daemon.listening).catch(() =>
+      io.warn("Crewlight warning: saved session state could not be deleted."),
+    );
   }
 
   io.write(
