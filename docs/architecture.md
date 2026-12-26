@@ -111,6 +111,13 @@ The daemon listens on `127.0.0.1:3768` by default:
 - `GET /dashboard/api` returns health, notifier mode, whitelisted sessions,
   setup snippets, and basic doctor output with `Cache-Control: no-store`.
 
+On a loopback bind, every route requires a `Host` of `127.0.0.1`, `localhost`,
+or `[::1]` with any port, and any `Origin` must be `http://` plus that same
+authority. Other requests receive `403 {"error":"Forbidden"}` before routing or
+body reading. This stops a web page from reading session state through DNS
+rebinding; it is not authentication, and it does not apply to a deliberate
+non-loopback bind.
+
 `CREWLIGHT_HOST` and `CREWLIGHT_PORT` configure both daemon and clients.
 `CREWLIGHT_NOTIFIER` selects `console`, `os`, or `none`; the daemon
 `--notifier` flag takes precedence.

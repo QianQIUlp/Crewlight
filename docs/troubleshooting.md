@@ -77,6 +77,29 @@ forwarded/reachable address; do not expose the unauthenticated daemon publicly.
 **Fallback:** Return both sides to the default loopback endpoint and run
 `crewlight daemon --notifier console`.
 
+## Daemon returns 403 Forbidden
+
+**Symptom:** A client reports `Crewlight daemon rejected the request:
+Forbidden`, the browser shows `{"error":"Forbidden"}`, or `crewlight doctor`
+reports a running daemon as unreachable.
+
+**Likely cause:** The request reached a loopback-bound daemon under another
+name, such as a hosts-file alias, `host.docker.internal`, or a reverse proxy
+that keeps its public `Host` or `Origin`.
+
+**Diagnostic command:** A `200` here means the daemon is healthy and only the
+name is rejected:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3768/sessions
+```
+
+**Fix:** Open the dashboard through `127.0.0.1`, `localhost`, or `[::1]`, and
+set `CREWLIGHT_HOST` to `127.0.0.1`, `localhost`, or `::1`. The port may differ,
+so SSH port forwarding works.
+
+**Fallback:** Unset `CREWLIGHT_HOST` so clients use the default endpoint.
+
 ## Port conflict
 
 **Symptom:** Daemon startup says the selected address is already in use.

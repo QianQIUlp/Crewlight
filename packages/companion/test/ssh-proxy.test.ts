@@ -1,6 +1,10 @@
+import { request } from "node:http";
+
+import { CrewlightService, startDaemon } from "@crewlight/daemon";
 import { describe, expect, it } from "vitest";
 
 import {
+  createLocalHttpProxy,
   forwardedRequestHeaders,
   forwardedResponseHeaders,
   isAllowedRemoteProxyRequest,
@@ -50,4 +54,59 @@ describe("SSH local ingest proxy policy", () => {
       }),
     ).toEqual({ "content-type": "application/json; charset=utf-8" });
   });
+
+  it.each(["127.0.0.1", "::1"] as const)(
+    "forwards events that a real daemon on %s accepts",
+    async (targetHost) => {
+      const service = new CrewlightService({ notifier: { notify() {} } });
+      const daemon = await startDaemon({ host: targetHost, port: 0 }, service);
+      const proxy = await createLocalHttpProxy({
+        alias: "devserver",
+        targetHost,
+        targetPort: daemon.port,
+      });
+
+      try {
+        const status = await new Promise<number | undefined>(
+          (resolve, reject) => {
+            const outgoing = request(
+              {
+                host: "127.0.0.1",
+                port: proxy.port,
+                agent: false,
+                method: "POST",
+                path: "/events",
+                headers: {
+                  host: "devserver.invalid:3768",
+                  origin: "http://devserver.invalid:3768",
+                  "content-type": "application/json",
+                },
+              },
+              (response) => {
+                response.resume();
+                response.on("end", () => resolve(response.statusCode));
+              },
+            );
+            outgoing.on("error", reject);
+            outgoing.end(
+              JSON.stringify({
+                source: "custom",
+                surface: "cli",
+                sessionId: "remote-session",
+                status: "running",
+              }),
+            );
+          },
+        );
+
+        expect(status).toBe(202);
+        expect(service.listSessions()).toMatchObject([
+          { sessionId: "remote-session", remoteAlias: "devserver" },
+        ]);
+      } finally {
+        proxy.close();
+        await daemon.close();
+      }
+    },
+  );
 });
