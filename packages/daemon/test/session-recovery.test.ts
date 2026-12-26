@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearSessionRecovery,
   CrewlightService,
+  EventSpool,
   SessionRecovery,
   startDaemon,
   type ListeningAddress,
@@ -103,7 +104,7 @@ describe("daemon session recovery", () => {
       status: "completed",
     });
     await service.close();
-    expect(await readdir(directory)).toEqual([]);
+    expect(await readdir(directory)).toEqual([`spool-${PORT}`]);
   });
 
   it("forgets a session that has been silent for a day", async () => {
@@ -292,5 +293,225 @@ describe("daemon session recovery", () => {
     await clearSessionRecovery({ directory }, LISTENING);
     await clearSessionRecovery({ directory }, LISTENING);
     expect(await readdir(directory)).toEqual(["sessions-4000.json"]);
+  });
+});
+
+describe("events saved while the daemon was away", () => {
+  const spoolPath = () => join(directory, `spool-${PORT}`);
+  let clock: number;
+  let nextId: number;
+
+  beforeEach(async () => {
+    clock = Date.now() - 60_000;
+    nextId = 0;
+    await new EventSpool({ directory: spoolPath() }).open();
+  });
+
+  async function save(event: AgentEventInput): Promise<void> {
+    clock += 1;
+    nextId += 1;
+    const saved = { id: `saved-${nextId}`, timestamp: clock, ...event };
+    expect(
+      await new EventSpool({ directory: spoolPath() }).enqueue(saved),
+    ).toBe(true);
+  }
+
+  const tool = (
+    kind: "tool_started" | "tool_finished",
+    callId: string,
+    toolName: string,
+    scopeId?: string,
+  ): AgentEventInput => ({
+    ...permission("blocked"),
+    status: kind === "tool_started" ? "using_tool" : "running",
+    title: kind === "tool_started" ? "PreToolUse" : "PostToolUse",
+    activity: { kind, callId, toolName, ...(scopeId ? { scopeId } : {}) },
+  });
+  const stop: AgentEventInput = {
+    ...permission("blocked"),
+    status: "completed",
+    title: "Stop",
+    activity: { kind: "turn_settled" },
+  };
+  const subagentPrompt: AgentEventInput = {
+    ...permission("blocked"),
+    activity: {
+      kind: "permission_requested",
+      toolName: "Bash",
+      scopeId: "agent-1",
+    },
+  };
+
+  async function replay() {
+    const notified: NotificationRequest[] = [];
+    const service = await startService(notified);
+    await service.close();
+    return {
+      sessions: service.listSessions(),
+      notified: notified.map(({ kind, event }) => [kind, event.title]),
+    };
+  }
+
+  it("applies them and notifies once about where a session ended up", async () => {
+    await save(tool("tool_started", "read", "Read"));
+    await save(tool("tool_started", "bash", "Bash"));
+    await save(permission("blocked"));
+    await save(tool("tool_finished", "read", "Read"));
+
+    const { notified, sessions } = await replay();
+    expect(sessions).toMatchObject([
+      { status: "waiting_permission", lastEventAt: clock },
+    ]);
+    expect(notified).toEqual([["permission", "PermissionRequest"]]);
+    expect(await readdir(spoolPath())).toEqual([]);
+  });
+
+  it("clears a restored prompt that was answered meanwhile, silently", async () => {
+    const before = await startService();
+    await before.ingest(tool("tool_started", "bash", "Bash"));
+    await before.ingest(permission("blocked"));
+    clock = Date.now();
+    await save(tool("tool_finished", "bash", "Bash"));
+
+    const { notified, sessions } = await replay();
+    expect(sessions).toMatchObject([{ status: "running" }]);
+    expect(notified).toEqual([]);
+  });
+
+  it.each([
+    [
+      "a prompt answered before the turn ended",
+      [permission("blocked"), tool("tool_finished", "b", "Bash"), stop],
+      [["ready", "Stop"]],
+    ],
+    [
+      "a turn that ended while a subagent still asks",
+      [subagentPrompt, stop],
+      [["permission", "PermissionRequest"]],
+    ],
+    [
+      "a turn that ended before the subagent was answered",
+      [
+        tool("tool_started", "s", "Bash", "agent-1"),
+        subagentPrompt,
+        stop,
+        tool("tool_finished", "s", "Bash", "agent-1"),
+      ],
+      [["ready", "Stop"]],
+    ],
+    [
+      "a turn that ended and was followed by another",
+      [stop, { ...stop, status: "running", title: "UserPromptSubmit" }],
+      [],
+    ],
+  ] as [string, AgentEventInput[], string[][]][])(
+    "summarises %s",
+    async (_name, events, expected) => {
+      for (const event of events) {
+        await save(event);
+      }
+      expect((await replay()).notified).toEqual(expected);
+    },
+  );
+
+  it("still announces a turn that ended under a prompt known before", async () => {
+    const before = await startService();
+    await before.ingest(tool("tool_started", "s", "Bash", "agent-1"));
+    await before.ingest(subagentPrompt);
+    clock = Date.now();
+    await save(stop);
+    await save(tool("tool_finished", "other", "Read", "agent-2"));
+
+    const { notified, sessions } = await replay();
+    expect(sessions).toMatchObject([{ status: "waiting_permission" }]);
+    expect(notified).toEqual([["ready", "Stop"]]);
+  });
+
+  it("does not announce a turn that ended too long ago to be listed", async () => {
+    clock = Date.now() - 60 * 60_000;
+    await save(stop);
+    expect((await replay()).notified).toEqual([]);
+  });
+
+  it("has replayed events on disk before it deletes them", async () => {
+    await save(permission("blocked"));
+    // No close(): the daemon that replayed the event is gone.
+    await startService();
+    expect((await startService()).listSessions()).toMatchObject([
+      { status: "waiting_permission", recovered: true },
+    ]);
+  });
+
+  it("ignores an event it had applied although the client gave up", async () => {
+    // The client waits a second, so it saved this event as well.
+    const timedOut = {
+      ...permission("blocked"),
+      id: "timed-out",
+      timestamp: Date.now() - 1_000,
+    };
+    const first = await startService();
+    await first.ingest(timedOut);
+    await first.ingest(stop);
+    await save(timedOut);
+
+    // Neither the session nor its events are otherwise known after a restart.
+    const { notified, sessions } = await replay();
+    expect(sessions).toEqual([]);
+    expect(notified).toEqual([]);
+    expect(await readdir(spoolPath())).toEqual([]);
+  });
+
+  it("announces a finished turn once although its client gave up", async () => {
+    const timedOut = {
+      ...stop,
+      id: "timed-out",
+      timestamp: Date.now() - 1_000,
+    };
+    const notified: NotificationRequest[] = [];
+    // The session is finished before and after, so only the event itself is
+    // worth saving. No close(): the daemon that applied it is gone.
+    await (await startService(notified)).ingest(timedOut);
+    expect(notified).toHaveLength(1);
+    await save(timedOut);
+
+    expect((await replay()).notified).toEqual([]);
+  });
+
+  it("remembers a bounded number of such events, the newest ones", async () => {
+    const service = await startService();
+    const timestamp = Date.now() - 1_000;
+    await Promise.all(
+      Array.from({ length: 600 }, (_, index) =>
+        service.ingest({ ...stop, id: `late-${index}`, timestamp }),
+      ),
+    );
+    const { appliedIds } = JSON.parse(await readFile(file(), "utf8"));
+    expect(appliedIds).toHaveLength(512);
+    expect(appliedIds.at(-1)).toBe("late-599");
+  });
+
+  it("checks for events of clients that gave up while it runs", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      const service = await startService();
+      await save(permission("blocked"));
+      expect(service.listSessions()).toEqual([]);
+      vi.advanceTimersByTime(5_000);
+      await vi.waitFor(() => expect(service.listSessions()).toHaveLength(1));
+
+      await service.close();
+      await save(permission("next"));
+      vi.advanceTimersByTime(60_000);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(await readdir(spoolPath())).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("removes them when recovery is turned off", async () => {
+    await save(permission("blocked"));
+    await clearSessionRecovery({ directory }, LISTENING);
+    expect(await readdir(directory)).toEqual([]);
   });
 });

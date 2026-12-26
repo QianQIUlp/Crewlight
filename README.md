@@ -100,9 +100,10 @@ companion, and no raw work content.
 The daemon is loopback-only by default and keeps at most 1,000 sessions and
 100,000 stable event IDs in memory. Unfinished sessions are also saved to a
 local file, so an agent waiting for you is still listed after a restart, and
-removed when they finish. The file holds status, project path, workspace, host
-and tool names, and opaque IDs, never prompts or tool content.
-`crewlight daemon --recovery off` disables it. There is no cloud service or
+removed when they finish. Hook events sent while the daemon is down are saved
+there too, and deleted by the next daemon. The files hold status, project path,
+workspace, host and tool names, and opaque IDs, never prompts or tool content.
+`crewlight daemon --recovery off` disables this. There is no cloud service or
 session history. `sessionId` is platform identity; `sessionKey` is a namespaced
 Crewlight aggregation key.
 

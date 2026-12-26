@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import { access, mkdtemp, rm } from "node:fs/promises";
+import { access, mkdtemp, readdir, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -151,6 +151,57 @@ describe("a daemon killed without warning", () => {
     }
   }, 60_000);
 
+  it("catches up with hooks that ran while it was down", async () => {
+    const hook = async (payload: Record<string, unknown>) => {
+      const child = spawn(process.execPath, [CLI, "ingest", "claude-code"], {
+        env: {
+          ...process.env,
+          CREWLIGHT_PORT: String(port),
+          CREWLIGHT_STATE_DIR: directory,
+        },
+        stdio: ["pipe", "ignore", "ignore"],
+      });
+      children.add(child);
+      child.stdin!.end(
+        JSON.stringify({ cwd: "/workspace/project", ...payload }),
+      );
+      const [code] = (await once(child, "exit")) as [number | null];
+      children.delete(child);
+      expect(code).toBe(0);
+    };
+    const call = (session_id: string, tool_name: string, id: string) => ({
+      session_id,
+      tool_name,
+      tool_use_id: id,
+    });
+
+    const daemon = await startDaemon();
+    const answered = call("answered", "Bash", "toolu_1");
+    await hook({ hook_event_name: "PreToolUse", ...answered });
+    await hook({ hook_event_name: "PermissionRequest", ...answered });
+    await kill(daemon);
+
+    await hook({ hook_event_name: "PostToolUse", ...answered });
+    const read = call("blocked", "Read", "toolu_2");
+    const bash = call("blocked", "Bash", "toolu_3");
+    await hook({ hook_event_name: "PreToolUse", ...read });
+    await hook({ hook_event_name: "PreToolUse", ...bash });
+    await hook({ hook_event_name: "PermissionRequest", ...bash });
+    await hook({ hook_event_name: "PostToolUse", ...read });
+
+    const restarted = await startDaemon();
+    const status = new Map(
+      (await sessions()).map((session) => [session.sessionId, session.status]),
+    );
+    expect(status).toEqual(
+      new Map([
+        ["answered", "running"],
+        ["blocked", "waiting_permission"],
+      ]),
+    );
+    await kill(restarted);
+  }, 30_000);
+
   it("neither saves nor keeps state with recovery off", async () => {
     const event = {
       sessionId: "blocked",
@@ -164,9 +215,7 @@ describe("a daemon killed without warning", () => {
     const daemon = await startDaemon("--recovery", "off");
     expect(await sessions()).toEqual([]);
     expect(await emit(event)).toBe(true);
-    await expect(
-      access(join(directory, `sessions-${port}.json`)),
-    ).rejects.toThrow("ENOENT");
+    expect(await readdir(directory)).toEqual([]);
     await kill(daemon);
   }, 30_000);
 

@@ -173,7 +173,9 @@ export async function executeDaemonCommand(
   // Only now does this process own the address, and with it the saved state.
   if (!options.recovery && recoveryOptions) {
     await clearSessionRecovery(recoveryOptions, daemon.listening).catch(() =>
-      io.warn("Crewlight warning: saved session state could not be deleted."),
+      io.warn(
+        "Crewlight warning: saved session state could not be deleted completely, so hooks may still save events. Check the Crewlight state directory.",
+      ),
     );
   }
 
