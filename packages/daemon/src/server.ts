@@ -139,6 +139,25 @@ function readJson(request: IncomingMessage): Promise<unknown> {
   });
 }
 
+// DNS rebinding needs an attacker-controlled hostname, so the port is left
+// unchecked: `ssh -L 9000:127.0.0.1:3768` legitimately changes it.
+const LOOPBACK_AUTHORITY = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/i;
+
+function isLoopbackRequest(request: IncomingMessage): boolean {
+  // `headers` silently keeps only the first of several Host or Origin values.
+  const { host: hosts = [], origin: origins = [] } = request.headersDistinct;
+  const host = hosts[0];
+  if (
+    hosts.length !== 1 ||
+    host === undefined ||
+    !LOOPBACK_AUTHORITY.test(host)
+  ) {
+    return false;
+  }
+
+  return origins.every((origin) => origin === `http://${host}`);
+}
+
 function hasJsonContentType(request: IncomingMessage): boolean {
   const contentType = request.headers["content-type"];
   return (
@@ -240,7 +259,15 @@ export function createDaemonServer(
   options: DaemonServerOptions = {},
 ): Server {
   const startedAt = Date.now();
-  return createServer((request, response) => {
+  // Taken from the bound address, not an option, so that no caller can lose the
+  // guard on a loopback bind. This also covers `--host localhost`.
+  let loopbackOnly = true;
+  const server = createServer((request, response) => {
+    if (loopbackOnly && !isLoopbackRequest(request)) {
+      sendJsonAndClose(request, response, 403, { error: "Forbidden" });
+      return;
+    }
+
     void handleRequest(request, response, service, options, startedAt).catch(
       () => {
         if (response.writableEnded) {
@@ -256,6 +283,14 @@ export function createDaemonServer(
       },
     );
   });
+  server.on("listening", () => {
+    const address = server.address();
+    loopbackOnly =
+      address === null ||
+      typeof address === "string" ||
+      isLoopbackHost(address.address);
+  });
+  return server;
 }
 
 export interface DaemonInstance {
