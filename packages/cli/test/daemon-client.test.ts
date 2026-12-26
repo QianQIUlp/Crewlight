@@ -11,6 +11,7 @@ import {
 let server: Server | undefined;
 
 afterEach(async () => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   await new Promise<void>((resolve, reject) => {
     if (!server) {
@@ -40,8 +41,14 @@ async function startServer(
   };
 }
 
+/** For tests about the answer: a slow machine may need longer than the limit. */
+function withoutDeadline(): void {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+}
+
 describe("DaemonClient dashboard capabilities", () => {
   it("uses the same explicit daemon base URL as event delivery", async () => {
+    withoutDeadline();
     const paths: string[] = [];
     const target = await startServer((request, response) => {
       paths.push(request.url ?? "");
@@ -70,6 +77,7 @@ describe("DaemonClient dashboard capabilities", () => {
   });
 
   it("honors daemon host and port environment overrides", async () => {
+    withoutDeadline();
     const target = await startServer((request, response) => {
       expect(request.url).toBe("/dashboard/capabilities");
       response.writeHead(200, { "content-type": "application/json" });
