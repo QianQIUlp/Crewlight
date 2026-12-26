@@ -3,6 +3,8 @@ import { cp, mkdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import "./windows-powershell-env.mjs";
+
 const root = fileURLToPath(new URL("..", import.meta.url));
 const companionRoot = join(root, "packages", "companion");
 const releaseRoot = join(root, "release");
