@@ -44,4 +44,14 @@ export {
   SessionRecovery,
   type SessionRecoveryOptions,
 } from "./session-recovery.js";
-export { resolveStateDirectory, type ListeningAddress } from "./state-dir.js";
+export {
+  EventSpool,
+  type EventSpoolOptions,
+  type SpoolDrainResult,
+  type SpooledEvent,
+} from "./event-spool.js";
+export {
+  resolveStateDirectory,
+  spoolDirectoryName,
+  type ListeningAddress,
+} from "./state-dir.js";
