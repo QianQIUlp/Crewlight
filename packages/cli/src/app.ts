@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 
 import { isLoopbackHost } from "@crewlight/daemon";
 
-import { DaemonClient } from "./daemon-client.js";
+import { DaemonClient, type CrewlightClient } from "./daemon-client.js";
 import { executeDaemonCommand } from "./commands/daemon.js";
 import { executeDemoCommand } from "./commands/demo.js";
 import { executeDoctorCommand } from "./commands/doctor.js";
@@ -12,6 +12,7 @@ import { executeRunCommand } from "./commands/run.js";
 import { executeSetupCommand } from "./commands/setup.js";
 import { executeStatusCommand } from "./commands/status.js";
 import { consoleIo, readStdin, type CommandIo } from "./commands/types.js";
+import { resolveHookSpool, withEventSpool } from "./spool-delivery.js";
 
 declare const CREWLIGHT_BUILD_VERSION: string | undefined;
 
@@ -53,6 +54,13 @@ function sharesDaemonClock({ CREWLIGHT_HOST: host }: NodeJS.ProcessEnv) {
   return host === undefined || host === "localhost" || isLoopbackHost(host);
 }
 
+/** Its last event is the only report that the command has ended. */
+function createRunClient(): CrewlightClient {
+  const client = new DaemonClient();
+  const spool = resolveHookSpool();
+  return spool ? withEventSpool(client, spool) : client;
+}
+
 export async function main(
   args: readonly string[] = process.argv.slice(2),
   io: CommandIo = consoleIo,
@@ -75,16 +83,19 @@ export async function main(
           new DaemonClient(),
           io,
           readStdin,
-          sharesDaemonClock(process.env)
-            ? { startedAt: Math.floor(performance.timeOrigin) }
-            : {},
+          {
+            spool: resolveHookSpool(),
+            ...(sharesDaemonClock(process.env)
+              ? { startedAt: Math.floor(performance.timeOrigin) }
+              : {}),
+          },
         );
       case "setup":
         return executeSetupCommand(commandArgs, io);
       case "status":
         return await executeStatusCommand(commandArgs, new DaemonClient(), io);
       case "run":
-        return await executeRunCommand(commandArgs, new DaemonClient(), io);
+        return await executeRunCommand(commandArgs, createRunClient(), io);
       case "--help":
       case "-h":
       case undefined:

@@ -51,7 +51,10 @@ crewlight daemon --notifier console
 ```
 
 **Fallback:** Platform hook/notify commands return zero and allow Claude/Codex
-to continue, but events are not retained until the daemon is available.
+to continue. Once a daemon has run on this machine, they save their event
+locally and the next daemon replays it, for up to 24 hours and 512 events. With
+`--recovery off`, or when `CREWLIGHT_HOST` names another machine, the event is
+lost.
 
 ## Daemon unreachable
 

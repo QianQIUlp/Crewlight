@@ -13,6 +13,9 @@ function disabledDashboardCapabilities(): DashboardCapabilities {
   return { taskTitleMode: "off" };
 }
 
+/** No answer arrived, so the daemon may or may not have handled the request. */
+export class DaemonUnreachableError extends Error {}
+
 /** The daemon answered, and refused the request. */
 export class DaemonRejectedError extends Error {}
 
@@ -133,7 +136,7 @@ export class DaemonClient implements CrewlightClient {
     const controller = new AbortController();
     let timedOut = false;
     const timeoutError = () =>
-      new Error(
+      new DaemonUnreachableError(
         `Request to the Crewlight daemon at ${this.#baseUrl} timed out. Start it with \`crewlight daemon --notifier console\`, or verify CREWLIGHT_HOST and CREWLIGHT_PORT.`,
       );
 
@@ -148,7 +151,7 @@ export class DaemonClient implements CrewlightClient {
         if (timedOut) {
           throw timeoutError();
         }
-        throw new Error(
+        throw new DaemonUnreachableError(
           `Cannot reach the Crewlight daemon at ${this.#baseUrl}. Start it with \`crewlight daemon --notifier console\`, or verify CREWLIGHT_HOST and CREWLIGHT_PORT.`,
         );
       }

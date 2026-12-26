@@ -35,7 +35,27 @@ the state it produced is saved.
   not notify again. A session without an event for 24 hours is not restored.
 - Failures never block an agent. A save is awaited for at most 250 ms, and a
   failed one warns once and is retried with the next event.
-- `crewlight daemon --recovery off` disables it and deletes the saved file.
+- `crewlight daemon --recovery off` disables it and deletes the saved state.
+
+The snapshot alone goes stale while the daemon is down: a prompt answered in
+that time would come back as open, and a new one would be missed. So hooks that
+get no answer from the daemon save their event, and the daemon replays it.
+
+- One file per event, written then renamed, so concurrent hook processes need no
+  lock. At most 512 events. Entries older than 24 hours are not replayed.
+- `crewlight run` saves events too. Its last one is the only report that the
+  command has ended.
+- Only the daemon creates the spool directory. Without it clients save nothing,
+  so machines that never ran the daemon collect no files.
+- The daemon replays before it answers its first request, all events in one
+  synchronous step, and deletes them after saving the result. A crash in between
+  replays them again.
+- An event that timed out may have been applied all the same, and its session may
+  have finished since. The live and the saved copy share an ID. The daemon keeps
+  the IDs of events that took so long, also across a restart, and skips the
+  copies. It checks for them every five seconds.
+- Replay is silent. Afterwards each session notifies at most once, for what still
+  holds: an open prompt, or a turn that ended recently.
 
 ## Alternatives
 
@@ -43,6 +63,10 @@ the state it produced is saved.
   which Crewlight promises not to keep, and it needs compaction and replay.
 - **A lock file.** It must be released by a killed process, which needs a guess
   about stale owners. The bound address is released by the operating system.
+- **Retry inside the hook.** The agent waits for its hook, so every outage would
+  slow it down.
+- **A shared spool file.** Appending from many processes needs locking that
+  behaves the same on Windows, and consuming it needs truncation.
 - **SQLite.** Durable and queryable. `node:sqlite` is still marked experimental
   on the supported Node 22 line, a native package complicates the single-file
   executable, and nothing needs queries over at most 1,000 small records.
@@ -61,8 +85,14 @@ the state it produced is saved.
 - Measured on one Linux machine with the state directory on ext4, saving adds
   about 0.3 ms to the median request with a few open sessions, and about 3 ms
   with 1,000.
-- An agent that ends while the daemon is down stays listed until its next event,
-  or until a restart at least 24 hours later.
+- An agent killed without a last hook while the daemon is down stays listed until
+  its next event, or until a restart at least 24 hours later.
+- Hooks and daemon must agree on the state directory. With different
+  `XDG_STATE_HOME` or `CREWLIGHT_STATE_DIR` values, saved events are not found.
+- A hook waits for its write. If the state directory hangs, as a network mount
+  can, the hook hangs too, until the platform's own hook timeout.
+- Hooks saved in the same millisecond are ordered by a system-wide clock that
+  Node does not guarantee to be comparable between processes.
 - A lock by address only works within one network stack. Daemons in different
   containers must not share a state directory.
 - Agents on a remote host may outlive a local power loss; their last state can

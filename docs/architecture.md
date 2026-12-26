@@ -104,8 +104,9 @@ The daemon retains at most 1,000 sessions and 100,000 stable event IDs in
 memory. Unfinished sessions are also saved to
 `<state directory>/sessions-<port>.json` before their event is acknowledged (a
 daemon that does not serve `127.0.0.1` adds its address to the name), and
-restored at startup with `recovered: true` until an event confirms them. There
-is no persisted history. See
+restored at startup with `recovered: true` until an event confirms them. Hooks
+and `crewlight run` save events that get no answer in `spool-<port>` beside it,
+and the daemon replays them. There is no persisted history. See
 [decision 0002](decisions/0002-crash-recovery.md).
 
 The state directory is `$XDG_STATE_HOME/crewlight` or `~/.local/state/crewlight`
