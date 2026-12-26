@@ -37,6 +37,11 @@ import type {
 } from "@crewlight/core";
 
 import { DaemonRejectedError, type CrewlightClient } from "../daemon-client.js";
+import {
+  EventSpooledError,
+  withEventSpool,
+  type HookSpool,
+} from "../spool-delivery.js";
 import type { CommandIo, StdinReader } from "./types.js";
 
 const WARNING_PREFIX = "Crewlight ingest warning:";
@@ -118,7 +123,9 @@ async function deliverAdapterResult(
     }
     warn(
       io,
-      "unable to deliver the event, so it was not recorded. Start the daemon with `crewlight daemon --notifier console`, then run `crewlight doctor`. The host workflow will continue.",
+      error instanceof EventSpooledError
+        ? error.message
+        : "unable to deliver the event, so it was not recorded. Start the daemon with `crewlight daemon --notifier console`, then run `crewlight doctor`. The host workflow will continue.",
     );
   }
 
@@ -594,6 +601,8 @@ export interface IngestOptions {
    * in another order than they started.
    */
   startedAt?: number;
+  /** Opt-in, so that only the real CLI touches the state directory. */
+  spool?: HookSpool | undefined;
 }
 
 function withEventTime(
@@ -613,10 +622,11 @@ export async function executeIngestCommand(
   client: CrewlightClient,
   io: CommandIo,
   readStdin: StdinReader,
-  { startedAt }: IngestOptions = {},
+  { startedAt, spool }: IngestOptions = {},
 ): Promise<number> {
+  const spooling = spool ? withEventSpool(client, spool) : client;
   const hookClient =
-    startedAt === undefined ? client : withEventTime(client, startedAt);
+    startedAt === undefined ? spooling : withEventTime(spooling, startedAt);
   try {
     return await ingest(args, hookClient, io, readStdin);
   } catch {
