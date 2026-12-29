@@ -162,48 +162,37 @@ function renderSessionCard(
   const card = createElement("article", "session-card");
   card.dataset.tone = session.tone;
 
-  const topLine = createElement("div", "session-topline");
-  const elapsedText =
-    session.elapsedMs > 0 ? ` (${formatDuration(session.elapsedMs)})` : "";
-  const sourceChip = createElement(
-    "span",
-    "chip",
-    `${session.source} · ${session.surface}${elapsedText}`,
-  );
-  if (session.remoteAlias) {
-    topLine.append(
-      sourceChip,
-      createElement("span", "chip remote-chip", `🌐 ${session.remoteAlias}`),
-      createElement("span", "chip", session.statusLabel),
-    );
-  } else {
-    topLine.append(
-      sourceChip,
-      createElement("span", "chip", session.statusLabel),
-    );
-  }
+  const lamp = createElement("span", "session-lamp");
+  lamp.setAttribute("aria-hidden", "true");
 
-  const title = createElement("h4", "session-title", session.title);
-  const activity = createElement("p", "session-meta", session.activity);
-
-  const footer = createElement("div", "session-footer");
-  footer.append(
-    createElement("span", "session-meta", session.workspace),
-    createElement("span", "session-meta", session.ageLabel),
+  const identity = createElement("div", "session-identity");
+  const elapsed =
+    session.elapsedMs > 0 ? `, ${formatDuration(session.elapsedMs)}` : "";
+  const remote = session.remoteAlias ? `, on ${session.remoteAlias}` : "";
+  identity.append(
+    createElement("h4", "session-title", session.title),
+    createElement(
+      "p",
+      "session-meta",
+      `${session.source} ${session.surface}${remote}${elapsed}`,
+    ),
   );
 
-  card.append(topLine, title, activity, footer);
-  if (session.stuckWarning) {
-    card.append(
-      createElement(
-        "p",
-        "session-meta stuck-warning",
-        "⚠️ Possibly stuck (no events for 5m)",
-      ),
-    );
-  } else if (session.diagnosticHint) {
-    card.append(createElement("p", "session-meta", session.diagnosticHint));
+  const state = createElement("div", "session-state");
+  state.append(createElement("strong", undefined, session.statusLabel));
+  const hint = session.stuckWarning
+    ? "Possibly stuck, no events for 5m"
+    : session.activity;
+  if (hint !== session.statusLabel) {
+    state.append(createElement("p", "session-meta", hint));
   }
+
+  card.append(
+    lamp,
+    identity,
+    state,
+    createElement("p", "session-age", session.ageLabel),
+  );
 
   const detail = createElement("div", "session-detail");
   detail.id = `desktop-session-detail-${++sessionDetailId}`;
@@ -367,12 +356,38 @@ function actionText(action: DesktopActionCard): string {
   return action.label;
 }
 
+function lampTitle({
+  counts,
+  primaryAction,
+}: DesktopViewModel["home"]): string {
+  if (counts.attention > 0) {
+    return counts.attention === 1
+      ? "1 session needs you"
+      : `${counts.attention} sessions need you`;
+  }
+  return primaryAction.action === "start-service"
+    ? "Not watching yet"
+    : "Nothing needs you";
+}
+
 function renderHome(state: DesktopViewModel): void {
-  setText("home-hero-title", state.home.tagline);
-  setText("home-hero-copy", state.home.primaryAction.description);
+  const { counts, primaryAction, sessions } = state.home;
+  // Sessions arrive in attention order, so the first is the one to open.
+  const [first] = sessions;
+  byId("home-lamp").dataset.lit = String(counts.attention > 0);
+  // The title is a live region: unchanged text must not be announced again.
+  const title = lampTitle(state.home);
+  if (byId("home-hero-title").textContent !== title) {
+    setText("home-hero-title", title);
+  }
+  setText(
+    "home-hero-copy",
+    counts.attention > 0 && first
+      ? `${first.title}, ${first.source}: ${first.statusLabel.toLowerCase()}`
+      : primaryAction.description,
+  );
   setText("metric-total", String(state.home.counts.total));
   setText("metric-running", String(state.home.counts.running));
-  setText("metric-attention", String(state.home.counts.attention));
   setText("metric-failed-stale", String(state.home.counts.failedOrStale));
 
   const primary = byId<HTMLButtonElement>("home-primary-action");
@@ -411,11 +426,7 @@ function renderDoctor(state: DesktopViewModel): void {
       const card = createElement("article", "check-card");
       card.dataset.status = check.status;
       card.append(
-        createElement(
-          "strong",
-          "check-status",
-          `[${check.status}] ${check.id}`,
-        ),
+        createElement("strong", "check-status", `${check.status}: ${check.id}`),
         createElement("p", "check-copy", check.message),
       );
       if (check.action) {
@@ -556,8 +567,8 @@ function renderDemo(state: DesktopViewModel): void {
 function renderAccentOptions(state: DesktopViewModel): void {
   const root = byId("accent-options");
   const accents: Array<["teal" | "amber" | "azure", string]> = [
-    ["teal", "Radar teal"],
     ["amber", "Signal amber"],
+    ["teal", "Radar teal"],
     ["azure", "Loopback blue"],
   ];
   root.replaceChildren(
@@ -593,7 +604,7 @@ function renderRemote(state: DesktopViewModel): void {
       const status = createElement(
         "span",
         `remote-status ${host.tunnelState}`,
-        host.tunnelState.toUpperCase(),
+        host.tunnelState,
       );
       header.append(status);
 
@@ -623,33 +634,22 @@ function renderRemote(state: DesktopViewModel): void {
             createElement(
               "p",
               "remote-detail",
-              "✅ Remote Crewlight CLI installed",
+              "Remote Crewlight CLI installed",
             ),
           );
         } else {
           const container = createElement("div", "remote-detail-warning-row");
-          container.style.display = "flex";
-          container.style.alignItems = "center";
-          container.style.gap = "8px";
-          container.style.marginTop = "4px";
 
           const warningText = createElement(
             "span",
             "remote-detail stuck-warning",
-            "⚠️ Remote Crewlight CLI missing.",
+            "Remote Crewlight CLI missing.",
           );
           const guideBtn = createElement(
             "button",
             "text-link-button",
             "Setup Guide",
           );
-          guideBtn.style.background = "none";
-          guideBtn.style.border = "none";
-          guideBtn.style.color = "var(--accent)";
-          guideBtn.style.cursor = "pointer";
-          guideBtn.style.textDecoration = "underline";
-          guideBtn.style.padding = "0";
-          guideBtn.style.fontSize = "inherit";
 
           guideBtn.addEventListener("click", () => {
             openRemoteInstallDialog(host.alias, guideBtn);
@@ -661,11 +661,6 @@ function renderRemote(state: DesktopViewModel): void {
       }
 
       const autoConnectRow = createElement("div", "remote-auto-connect-row");
-      autoConnectRow.style.display = "flex";
-      autoConnectRow.style.alignItems = "center";
-      autoConnectRow.style.gap = "8px";
-      autoConnectRow.style.marginTop = "8px";
-      autoConnectRow.style.marginBottom = "8px";
 
       const autoConnectCheckbox = document.createElement("input");
       autoConnectCheckbox.type = "checkbox";
@@ -683,8 +678,6 @@ function renderRemote(state: DesktopViewModel): void {
       const autoConnectLabel = document.createElement("label");
       autoConnectLabel.htmlFor = `auto-connect-${host.alias}`;
       autoConnectLabel.textContent = "Auto-connect on startup";
-      autoConnectLabel.style.fontSize = "0.85rem";
-      autoConnectLabel.style.cursor = "pointer";
 
       autoConnectRow.append(autoConnectCheckbox, autoConnectLabel);
       card.append(autoConnectRow);

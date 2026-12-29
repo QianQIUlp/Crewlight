@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Crewlight Desktop</title>
@@ -15,81 +15,21 @@
     <link rel="stylesheet" href="./desktop.css" />
     <script src="./desktop-renderer.js" type="module"></script>
   </head>
-  <body data-theme="system" data-accent="teal" data-density="comfortable">
-    <!--
-      Liquid Glass SVG filter definitions.
-      Uses a static SVG feTurbulence + feDisplacementMap for restrained
-      refractive texture without continuous decorative motion.
-    -->
-    <svg id="lg-svg-defs" aria-hidden="true" focusable="false">
-      <defs>
-        <!-- Sidebar liquid glass: gentle slow flow, scale=10 -->
-        <filter
-          id="lg-sidebar"
-          x="-5%"
-          y="-5%"
-          width="110%"
-          height="110%"
-          color-interpolation-filters="sRGB"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.020 0.016"
-            numOctaves="4"
-            seed="7"
-            result="noise"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="10"
-            xChannelSelector="R"
-            yChannelSelector="G"
-          />
-        </filter>
-
-        <!-- Modal liquid glass: slightly stronger, scale=14 -->
-        <filter
-          id="lg-modal"
-          x="-7%"
-          y="-7%"
-          width="114%"
-          height="114%"
-          color-interpolation-filters="sRGB"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.024 0.018"
-            numOctaves="3"
-            seed="13"
-            result="noise"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="14"
-            xChannelSelector="R"
-            yChannelSelector="G"
-          />
-        </filter>
-      </defs>
-    </svg>
-
+  <body data-theme="system" data-accent="amber" data-density="comfortable">
     <div id="app-shell" class="app-shell">
       <aside class="sidebar">
         <div class="brand-lockup">
-          <img
+          <svg
             class="product-mark"
-            src="./crewlight-icon.png"
-            alt=""
-            width="46"
-            height="46"
-          />
-          <div>
-            <p class="brand-eyebrow">Crewlight Desktop</p>
-            <h1>Crewlight</h1>
-            <p class="brand-copy">Agent Attention Inbox, local-first.</p>
-          </div>
+            viewBox="0 0 128 128"
+            width="32"
+            height="32"
+            aria-hidden="true"
+          >
+            <rect width="128" height="128" rx="20" />
+            <path d="M20 64h24l8-20 13 42 12-58 11 36h20" />
+          </svg>
+          <h1>Crewlight</h1>
         </div>
 
         <nav
@@ -100,14 +40,13 @@
 
         <section class="sidebar-footer">
           <p><span id="sidebar-version">—</span></p>
-          <p>Loopback only · privacy first</p>
+          <p>Runs on this computer only</p>
         </section>
       </aside>
 
       <main class="main-shell">
         <header class="topbar">
           <div>
-            <p class="section-eyebrow">Command Center</p>
             <h2 id="page-title">Crewlight Desktop</h2>
             <p id="page-subtitle" class="page-subtitle">
               Start the local service, run the demo, and keep the companion
@@ -127,9 +66,8 @@
         <section id="notice" class="notice" hidden></section>
 
         <section id="onboarding-root" class="onboarding-shell" hidden>
-          <div class="onboarding-card hero-card">
+          <div class="onboarding-card">
             <div class="card-heading">
-              <p class="section-eyebrow">First run</p>
               <h3 id="onboarding-title">Welcome to Crewlight Desktop</h3>
               <p id="onboarding-description" class="section-copy"></p>
             </div>
@@ -156,62 +94,50 @@
 
         <div id="app-content">
           <section id="home-section" class="section-view">
-            <div class="home-grid">
-              <article class="hero-card">
-                <div class="card-heading">
-                  <p class="section-eyebrow">Home</p>
-                  <h3 id="home-hero-title">Command Center</h3>
-                  <p id="home-hero-copy" class="section-copy"></p>
-                </div>
-                <div class="button-row">
-                  <button
-                    id="home-primary-action"
-                    class="primary-button"
-                    type="button"
-                  ></button>
-                  <button
-                    data-action="home:clear-ready"
-                    class="text-button"
-                    type="button"
-                  >
-                    Clear ready turns
-                  </button>
-                  <button
-                    data-action="demo:run"
-                    class="text-button"
-                    type="button"
-                  >
-                    Run local demo
-                  </button>
-                </div>
-              </article>
-
-              <div class="metric-grid">
-                <article class="metric-card">
-                  <p class="section-eyebrow">Total sessions</p>
-                  <strong id="metric-total">0</strong>
-                </article>
-                <article class="metric-card">
-                  <p class="section-eyebrow">Running</p>
-                  <strong id="metric-running">0</strong>
-                </article>
-                <article class="metric-card">
-                  <p class="section-eyebrow">Needs attention</p>
-                  <strong id="metric-attention">0</strong>
-                </article>
-                <article class="metric-card">
-                  <p class="section-eyebrow">Failed / stale</p>
-                  <strong id="metric-failed-stale">0</strong>
-                </article>
+            <article id="home-lamp" class="lamp-band">
+              <div>
+                <h3 id="home-hero-title" aria-live="polite">
+                  Nothing needs you
+                </h3>
+                <p id="home-hero-copy"></p>
               </div>
-            </div>
-
-            <article class="panel-card">
-              <div class="card-heading card-heading-inline">
+              <dl class="lamp-counts">
                 <div>
-                  <p class="section-eyebrow">Attention Inbox</p>
-                  <h3>All visible sessions</h3>
+                  <dt>Failed or stale</dt>
+                  <dd id="metric-failed-stale">0</dd>
                 </div>
+                <div>
+                  <dt>Running</dt>
+                  <dd id="metric-running">0</dd>
+                </div>
+                <div>
+                  <dt>All sessions</dt>
+                  <dd id="metric-total">0</dd>
+                </div>
+              </dl>
+            </article>
+
+            <article class="session-panel">
+              <div class="button-row">
+                <button
+                  id="home-primary-action"
+                  class="primary-button"
+                  type="button"
+                ></button>
+                <button
+                  data-action="home:clear-ready"
+                  class="text-button"
+                  type="button"
+                >
+                  Clear ready turns
+                </button>
+                <button
+                  data-action="demo:run"
+                  class="text-button"
+                  type="button"
+                >
+                  Run local demo
+                </button>
               </div>
               <div id="home-preview-sessions" class="session-grid"></div>
               <section id="home-preview-empty" class="empty-state" hidden>
@@ -228,7 +154,6 @@
             <div class="panel-grid two-up">
               <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">SSH Port Forwarding</p>
                   <h3>Remote connections</h3>
                   <p class="section-copy">
                     Connect local-first daemon to remote servers over secure SSH
@@ -250,7 +175,6 @@
 
               <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Status</p>
                   <h3>Active SSH Tunnels</h3>
                   <p class="section-copy">
                     Remote events will be securely received on your local
@@ -262,7 +186,6 @@
 
             <article class="panel-card">
               <div class="card-heading">
-                <p class="section-eyebrow">Hosts</p>
                 <h3>Detected Remote Hosts</h3>
               </div>
               <div id="remote-hosts-list" class="remote-grid"></div>
@@ -280,7 +203,6 @@
             <div class="panel-grid two-up">
               <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Troubleshooting</p>
                   <h3>Local diagnostics</h3>
                   <p id="doctor-summary" class="section-copy"></p>
                 </div>
@@ -318,7 +240,6 @@
 
               <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Runtime</p>
                   <h3>Desktop and daemon state</h3>
                 </div>
                 <dl id="doctor-facts" class="fact-list"></dl>
@@ -327,7 +248,6 @@
 
             <article class="panel-card">
               <div class="card-heading">
-                <p class="section-eyebrow">Checks</p>
                 <h3>Detailed health report</h3>
               </div>
               <div id="doctor-checks" class="check-list"></div>
@@ -353,7 +273,6 @@
           <section id="agents-section" class="section-view" hidden>
             <article class="panel-card">
               <div class="card-heading">
-                <p class="section-eyebrow">Connect</p>
                 <h3>Claude Code and Codex</h3>
                 <p class="section-copy">
                   These are the only supported local integrations in v0.5. Setup
@@ -378,7 +297,6 @@
             <div class="panel-grid two-up">
               <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Floating companion</p>
                   <h3>Keep live status nearby</h3>
                 </div>
                 <div class="button-row">
@@ -433,7 +351,6 @@
 
               <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Status</p>
                   <h3 id="companion-status-title">Companion hidden</h3>
                   <p id="companion-status-copy" class="section-copy"></p>
                 </div>
@@ -444,9 +361,8 @@
 
           <section id="demo-section" class="section-view" hidden>
             <div class="panel-grid two-up">
-              <article class="hero-card">
+              <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Demo</p>
                   <h3>Run the local multi-agent scenario</h3>
                   <p id="demo-summary" class="section-copy"></p>
                 </div>
@@ -468,9 +384,8 @@
                 </div>
               </article>
 
-              <article class="panel-card reward-card">
+              <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Synthetic data only</p>
                   <h3>Safe, local, repeatable</h3>
                   <p class="section-copy">
                     The demo uses deterministic local sessions. No real prompts,
@@ -482,7 +397,6 @@
 
             <article class="panel-card">
               <div class="card-heading">
-                <p class="section-eyebrow">Scenario sessions</p>
                 <h3>Demo session list</h3>
               </div>
               <div id="demo-sessions" class="session-grid"></div>
@@ -500,7 +414,6 @@
             <div class="panel-grid two-up">
               <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Appearance</p>
                   <h3>Saved desktop preferences</h3>
                   <p class="section-copy">
                     Theme, accent, density, and companion visibility preference
@@ -532,21 +445,13 @@
 
               <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Accent and motion</p>
-                  <h3>Visual tone</h3>
+                  <h3>Lamp color</h3>
                   <p class="section-copy">
-                    The companion and main window share this token set. Reduced
-                    motion is respected.
+                    The color that lights up when a session needs you. Nothing
+                    else in Crewlight uses it.
                   </p>
                 </div>
                 <div id="accent-options" class="accent-grid"></div>
-                <div class="companion-preview">
-                  <div class="preview-window">
-                    <span class="preview-dot"></span>
-                    <span class="preview-line short"></span>
-                    <span class="preview-line long"></span>
-                  </div>
-                </div>
               </article>
             </div>
           </section>
@@ -555,7 +460,6 @@
             <div class="panel-grid two-up">
               <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Local service</p>
                   <h3>Current app-session settings</h3>
                   <p class="section-copy">
                     Host, port, and notifier apply to the next service start or
@@ -602,7 +506,6 @@
 
               <article class="panel-card">
                 <div class="card-heading">
-                  <p class="section-eyebrow">Desktop state</p>
                   <h3>Reset or replay</h3>
                   <p class="section-copy">
                     Reset only desktop UI preferences. The local service saves
@@ -637,7 +540,6 @@
           <section id="about-section" class="section-view" hidden>
             <article class="panel-card">
               <div class="card-heading">
-                <p class="section-eyebrow">About</p>
                 <h3 id="about-title">Crewlight Candidate</h3>
                 <p id="about-tagline" class="section-copy"></p>
               </div>

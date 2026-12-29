@@ -52,7 +52,7 @@ function renderPrimaryDetail(
     setText("primary-session", diagnostic ?? "No current sessions");
     return;
   }
-  setText("primary-session", `${session.source} · ${session.title}`);
+  setText("primary-session", `${session.title}, ${session.source}`);
 }
 
 function formatDuration(ms: number): string {
@@ -72,58 +72,35 @@ function createSessionCard(session: CompanionSessionView): HTMLElement {
     `${session.source}, ${session.title}, ${session.statusLabel}, ${session.lastEventLabel}`,
   );
 
-  const topLine = createElement("div", "session-topline");
-  const identity = createElement("div", "source-identity");
-  const elapsedText =
-    session.elapsedMs > 0 ? ` (${formatDuration(session.elapsedMs)})` : "";
-  identity.append(
-    createElement("span", "source-dot"),
-    createElement("span", "source-name", session.source),
-  );
-  if (session.remoteAlias) {
-    identity.append(
-      createElement("span", "remote-badge", `🌐 ${session.remoteAlias}`),
-    );
-  }
-  identity.append(
-    createElement("span", "surface-name", `· ${session.surface}${elapsedText}`),
-  );
-  const status = createElement("span", "status-badge", session.statusLabel);
-  topLine.append(identity, status);
+  const lamp = createElement("span", "session-lamp");
+  lamp.setAttribute("aria-hidden", "true");
 
-  const titleLine = createElement("div", "session-titleline");
-  titleLine.append(createElement("p", "session-title", session.title));
-  if (session.needsAction) {
-    titleLine.append(createElement("span", "attention-badge", "Needs you"));
-  }
-
-  const footer = createElement("div", "session-footer");
-  footer.append(
-    createElement("span", "workspace-name", session.workspace),
-    createElement("span", "activity-label", session.activity),
+  const identity = createElement("div", "session-identity");
+  const elapsed =
+    session.elapsedMs > 0 ? `, ${formatDuration(session.elapsedMs)}` : "";
+  const remote = session.remoteAlias ? `, on ${session.remoteAlias}` : "";
+  identity.append(
+    createElement("p", "session-title", session.title),
     createElement(
-      "span",
-      "age-label",
-      session.isStale
-        ? `Stale · ${session.lastEventLabel}`
+      "p",
+      "session-meta",
+      `${session.source} ${session.surface}${remote}${elapsed}`,
+    ),
+  );
+
+  const state = createElement("div", "session-state");
+  state.append(
+    createElement("strong", undefined, session.statusLabel),
+    createElement(
+      "p",
+      session.stuckWarning ? "session-meta stuck-warning" : "session-meta",
+      session.stuckWarning
+        ? "Possibly stuck, no events for 5m"
         : session.lastEventLabel,
     ),
   );
 
-  card.append(topLine, titleLine, footer);
-  if (session.stuckWarning) {
-    card.append(
-      createElement(
-        "p",
-        "session-diagnostic stuck-warning",
-        "⚠️ Possibly stuck (no events for 5m)",
-      ),
-    );
-  } else if (session.diagnosticHint) {
-    card.append(
-      createElement("p", "session-diagnostic", session.diagnosticHint),
-    );
-  }
+  card.append(lamp, identity, state);
 
   const detail = createElement("div", "session-detail");
   detail.id = `companion-session-detail-${++sessionDetailId}`;
@@ -151,7 +128,7 @@ function createSessionCard(session: CompanionSessionView): HTMLElement {
   toggle.setAttribute("aria-controls", detail.id);
   const applyExpanded = (isExpanded: boolean) => {
     toggle.setAttribute("aria-expanded", String(isExpanded));
-    toggle.textContent = isExpanded ? "Hide details" : "Show details";
+    toggle.textContent = isExpanded ? "Hide" : "Details";
     toggle.setAttribute(
       "aria-label",
       `${isExpanded ? "Hide" : "Show"} details for ${session.title}`,
@@ -282,7 +259,11 @@ function render(viewModel: CompanionViewModel): void {
 
   const diagnostic = byId("diagnostic");
   diagnostic.textContent = viewModel.diagnostic ?? "";
-  diagnostic.hidden = !viewModel.diagnostic || isConnectionState(viewModel);
+  // The summary above already says who waits.
+  diagnostic.hidden =
+    !viewModel.diagnostic ||
+    viewModel.state === "needs-you" ||
+    isConnectionState(viewModel);
 
   renderFilters(viewModel);
   renderConnectionState(viewModel);

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Crewlight Companion</title>
@@ -14,15 +14,7 @@
   <body data-state="offline">
     <main class="surface">
       <header class="titlebar drag-region">
-        <div class="brand-lockup">
-          <span class="product-mark" aria-hidden="true">
-            <span></span>
-          </span>
-          <div>
-            <p class="product-name">Crewlight</p>
-            <p class="product-mode">Local companion</p>
-          </div>
-        </div>
+        <p class="product-name">Crewlight</p>
 
         <div class="window-controls no-drag">
           <button
@@ -58,9 +50,7 @@
       </header>
 
       <section class="compact-overview drag-region" aria-live="polite">
-        <span class="status-orb" aria-hidden="true"><span></span></span>
         <div class="summary-copy">
-          <p class="eyebrow">Overall state</p>
           <h1 id="summary">Daemon offline</h1>
           <p id="primary-session">Checking local status</p>
         </div>
@@ -71,7 +61,7 @@
           </div>
           <div>
             <strong id="action-count">0</strong>
-            <span>Needs action</span>
+            <span>Waiting</span>
           </div>
           <div>
             <strong id="failed-count">0</strong>
@@ -81,14 +71,6 @@
       </section>
 
       <section class="expanded-only expanded-panel">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Current activity</p>
-            <h2>Session radar</h2>
-          </div>
-          <span id="session-total" class="session-total">0 sessions</span>
-        </div>
-
         <nav class="filters no-drag" aria-label="Filter sessions">
           <button
             class="filter-chip"
@@ -104,7 +86,7 @@
             data-filter="attention"
             aria-pressed="false"
           >
-            Needs attention
+            Waiting
           </button>
           <button
             class="filter-chip"
@@ -128,15 +110,14 @@
             data-filter="failed-stale"
             aria-pressed="false"
           >
-            Failed / stale
+            Failed
           </button>
+          <span id="session-total" class="session-total">0 sessions</span>
         </nav>
 
         <p id="diagnostic" class="global-diagnostic" hidden></p>
 
         <section id="connection-state" class="connection-state" hidden>
-          <span class="connection-icon" aria-hidden="true"></span>
-          <p class="eyebrow">Local connection</p>
           <h2 id="connection-title">Daemon offline</h2>
           <p id="connection-detail">
             Start the dashboard-enabled daemon. Crewlight will reconnect
@@ -158,7 +139,6 @@
         </section>
 
         <section id="empty-sessions" class="empty-state" hidden>
-          <span class="empty-rings" aria-hidden="true"></span>
           <h2 id="empty-title">Watching for agents</h2>
           <p id="empty-detail">
             Sessions will appear here as supported coding agents report local
