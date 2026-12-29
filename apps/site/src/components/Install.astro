@@ -1,0 +1,44 @@
+---
+import { links, type Copy } from "../content";
+import CodeBlock from "./CodeBlock.astro";
+
+interface Props {
+  copy: Copy;
+}
+const { copy } = Astro.props;
+const { source, windows, title } = copy.install;
+---
+
+<section class="install" id="install" aria-labelledby="install-title">
+  <div class="wrap">
+    <h2 id="install-title">{title}</h2>
+    <div class="install__routes">
+      <div>
+        <h3>{source.title}</h3>
+        <p>{source.lead}</p>
+        <ol>
+          {
+            source.steps.map(({ text, code }) => (
+              <li>
+                <p>{text}</p>
+                <CodeBlock code={code} copy={copy} />
+              </li>
+            ))
+          }
+        </ol>
+        <p class="link-row">
+          <a href={links.setupClaude}>{source.claude}</a>
+          <a href={links.setupCodex}>{source.codex}</a>
+        </p>
+        <p>{source.undo}</p>
+      </div>
+      <div>
+        <h3>{windows.title}</h3>
+        <p>{windows.lead}</p>
+        <p>{windows.warning}</p>
+        <CodeBlock code={windows.code} copy={copy} />
+        <p><a class="button" href={links.release}>{windows.action}</a></p>
+      </div>
+    </div>
+  </div>
+</section>

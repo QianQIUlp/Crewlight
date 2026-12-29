@@ -1,0 +1,31 @@
+---
+import { links, type Copy } from "../content";
+import Mark from "./Mark.astro";
+
+interface Props {
+  copy: Copy;
+}
+const { copy } = Astro.props;
+---
+
+<header class="bar">
+  <div class="wrap bar__row">
+    <a class="brand" href="#top" aria-label={copy.home}>
+      <Mark />
+      <span>Crewlight</span>
+    </a>
+    <nav class="bar__nav" aria-label={copy.nav.label}>
+      {copy.nav.items.map(({ label, href }) => <a href={href}>{label}</a>)}
+    </nav>
+    <a class="bar__lamp" href="#board">
+      <span class="lamp" aria-hidden="true"></span>
+      <span data-lamp-text>{copy.lamp.on}</span>
+    </a>
+    <a class="bar__github" href={links.repository}>GitHub</a>
+    <a
+      href={copy.switchLanguage.href}
+      hreflang={copy.switchLanguage.lang}
+      lang={copy.switchLanguage.lang}>{copy.switchLanguage.label}</a
+    >
+  </div>
+</header>

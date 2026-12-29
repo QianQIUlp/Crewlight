@@ -1,0 +1,45 @@
+---
+import { links, type Copy } from "../content";
+
+interface Props {
+  copy: Copy;
+}
+const { crash } = Astro.props.copy;
+---
+
+<section class="section wrap" id="crash" aria-labelledby="crash-title">
+  <div class="intro">
+    <h2 id="crash-title">{crash.title}</h2>
+    <p>{crash.lead}</p>
+  </div>
+
+  <ol class="replay">
+    {
+      crash.steps.map(({ title, lines }) => (
+        <li>
+          <h3>{title}</h3>
+          <div class="replay__screen">
+            {lines.map(({ text, prompt, lamp }) => (
+              <p
+                class:list={[
+                  "line",
+                  { "line--typed": prompt, "line--lamp": lamp },
+                ]}
+                set:text={text}
+              />
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="small">{crash.transcriptNote}</p>
+
+  <div class="facts">
+    {crash.facts.map((fact) => <p>{fact}</p>)}
+    <p class="link-row">
+      <a href={links.recoveryDecision}>{crash.decision}</a>
+      <a href={links.recoveryTest}>{crash.test}</a>
+    </p>
+  </div>
+</section>

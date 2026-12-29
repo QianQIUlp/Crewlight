@@ -1,0 +1,87 @@
+---
+import companionImage from "../assets/screens/companion-864.webp";
+import desktopImage from "../assets/screens/desktop-2080.webp";
+import desktopSmallImage from "../assets/screens/desktop-1200.webp";
+import { links, type Copy } from "../content";
+
+interface Props {
+  copy: Copy;
+}
+const { app } = Astro.props.copy;
+const [beforeCode, afterCode] = app.support[2]!.split("{code}");
+---
+
+<section class="section wrap" id="app" aria-labelledby="app-title">
+  <div class="intro">
+    <h2 id="app-title">{app.title}</h2>
+    <p>{app.lead}</p>
+  </div>
+
+  <figure class="day">
+    <div class="day__row">
+      <p>{app.without}</p>
+      <div class="day__track">
+        <span class="day__work day__work--a">{app.working}</span>
+        <span class="day__wait">{app.wait}</span>
+        <span class="day__work day__work--b">{app.working}</span>
+      </div>
+    </div>
+    <div class="day__row">
+      <p>{app.with}</p>
+      <div class="day__track">
+        <span class="day__work day__work--a">{app.working}</span>
+        <span
+          class="day__wait day__wait--short"
+          role="img"
+          aria-label={app.waitShort}></span>
+        <span class="day__work day__work--c">{app.working}</span>
+      </div>
+    </div>
+    <div class="day__row day__scale" aria-hidden="true">
+      <p></p>
+      <div class="day__track">
+        <span>14:00</span>
+        <span class="day__at-ask">14:06</span>
+        <span class="day__at-find">14:31</span>
+      </div>
+    </div>
+    <figcaption>{app.timelineNote}</figcaption>
+  </figure>
+
+  <div class="screens">
+    <figure class="screens__desktop">
+      <img
+        src={desktopSmallImage.src}
+        srcset={`${desktopSmallImage.src} 1200w, ${desktopImage.src} 2080w`}
+        sizes="(min-width: 60rem) 62vw, 94vw"
+        width={desktopImage.width}
+        height={desktopImage.height}
+        alt={app.desktopAlt}
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>{app.desktop}</figcaption>
+    </figure>
+    <figure class="screens__companion">
+      <img
+        src={companionImage.src}
+        width={companionImage.width}
+        height={companionImage.height}
+        alt={app.companionAlt}
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>{app.companion}</figcaption>
+    </figure>
+  </div>
+
+  <div class="support">
+    <h3>{app.supportTitle}</h3>
+    <ul>
+      <li>{app.support[0]}</li>
+      <li>{app.support[1]}</li>
+      <li>{beforeCode}<code>{app.supportCode}</code>{afterCode}</li>
+    </ul>
+    <p><a href={links.integrations}>{app.supportLink}</a></p>
+  </div>
+</section>

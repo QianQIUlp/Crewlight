@@ -73,7 +73,8 @@ const readProjectText = (relativePath) =>
   readFile(join(root, relativePath), "utf8");
 const readme = await readProjectText("README.md");
 const readmeZh = await readProjectText("README.zh-CN.md");
-const siteContent = await readProjectText("apps/site/src/content.ts");
+const siteEn = await readProjectText("apps/site/src/content/en.ts");
+const siteZh = await readProjectText("apps/site/src/content/zh.ts");
 const changelog = await readProjectText("CHANGELOG.md");
 const releaseChecklist = await readProjectText(
   "docs/release-checklist-v0.5.md",
@@ -85,8 +86,8 @@ if (policy.lifecycle === "candidate") {
   if (
     !readme.toLowerCase().includes("candidate") ||
     !readmeZh.includes("候选") ||
-    !siteContent.toLowerCase().includes("candidate") ||
-    !siteContent.includes("候选") ||
+    !siteEn.toLowerCase().includes("candidate") ||
+    !siteZh.includes("候选") ||
     !changelog.includes("Unreleased") ||
     !releaseChecklist.includes("Candidate")
   ) {

@@ -1,0 +1,130 @@
+---
+import { fill, links, type Copy } from "../content";
+import { simulationSummary, traceStatuses } from "../lib/evidence";
+import { SESSION_COUNT } from "../lib/simulation";
+
+interface Props {
+  copy: Copy;
+}
+const { parallel, wall } = Astro.props.copy;
+const { table } = parallel;
+const trace = traceStatuses();
+const summary = simulationSummary();
+const label = (status: string) =>
+  table.statuses[status as keyof typeof table.statuses];
+
+// Which part of a tool call each row shows. Bash waits from the third event on.
+const rails = {
+  read: ["start", "open", "open", "end", ""],
+  bash: ["", "start", "ask", "wait", "end"],
+};
+const number = new Intl.NumberFormat("en");
+const count = (missed: number) =>
+  fill(wall.count, {
+    missed: number.format(missed),
+    total: number.format(SESSION_COUNT),
+  });
+const sides = [
+  {
+    side: "last-event",
+    title: wall.lastEvent,
+    note: wall.lastEventNote,
+    missed: summary.sessionsMissedByLastEvent,
+  },
+  {
+    side: "crewlight",
+    title: wall.crewlight,
+    note: wall.crewlightNote,
+    missed: summary.sessionsMissedByCrewlight,
+  },
+];
+---
+
+<section class="section wrap" id="parallel" aria-labelledby="parallel-title">
+  <div class="intro">
+    <h2 id="parallel-title">{parallel.title}</h2>
+    <p>{parallel.lead}</p>
+  </div>
+
+  <table class="trace">
+    <caption class="visually-hidden">{table.caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="trace__rail">{table.read}</th>
+        <th scope="col" class="trace__rail">{table.bash}</th>
+        <th scope="col">{table.event}</th>
+        <th scope="col">{table.lastEvent}</th>
+        <th scope="col">{table.crewlight}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        table.events.map((event, index) => {
+          const lastEvent = trace.lastEvent[index]!;
+          const crewlight = trace.crewlight[index]!;
+          const wrong = lastEvent !== crewlight;
+          return (
+            <tr>
+              <td class="trace__rail" data-part={rails.read[index]} />
+              <td class="trace__rail" data-part={rails.bash[index]} />
+              <th scope="row">{event}</th>
+              <td data-status={lastEvent} data-wrong={wrong ? "" : undefined}>
+                <span>{label(lastEvent)}</span>
+                {wrong && <em>{table.wrong}</em>}
+              </td>
+              <td data-status={crewlight}>
+                <span>{label(crewlight)}</span>
+              </td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+
+  <div class="mechanism">
+    <p>{parallel.mechanism}</p>
+    <p class="link-row">
+      <a href={links.concurrencyDecision}>{parallel.decision}</a>
+      <a href={links.concurrencyTest}>{parallel.test}</a>
+    </p>
+  </div>
+</section>
+
+<section
+  class="wall"
+  aria-labelledby="wall-title"
+  data-wall
+  data-count={wall.count}
+  data-again={wall.again}
+  data-running={wall.running}
+>
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="wall-title">{wall.title}</h2>
+      <p>{wall.lead}</p>
+    </div>
+    <div class="wall__sides">
+      {
+        sides.map(({ side, title, note, missed }) => (
+          <div data-side={side}>
+            <h3>{title}</h3>
+            <p class="wall__count" data-count>
+              {count(missed)}
+            </p>
+            <canvas aria-hidden="true" width="50" height="40" />
+            <p>{note}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="wall__foot">
+      <button class="button" type="button" data-again>{wall.again}</button>
+      <p>{wall.caveat}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "../scripts/lamp-wall";
+</script>

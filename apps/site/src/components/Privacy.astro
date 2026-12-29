@@ -1,0 +1,53 @@
+---
+import { links, type Copy } from "../content";
+import { payloadLines } from "../lib/evidence";
+
+interface Props {
+  copy: Copy;
+}
+const { privacy } = Astro.props.copy;
+const { input, output } = payloadLines();
+---
+
+<section class="section wrap" id="privacy" aria-labelledby="privacy-title">
+  <div class="intro">
+    <h2 id="privacy-title">{privacy.title}</h2>
+    <p>{privacy.lead}</p>
+  </div>
+
+  <div class="sheet">
+    <div>
+      <h3>{privacy.inputTitle}</h3>
+      <dl class="payload">
+        {
+          input.map(({ name, value, kept }) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>
+                {kept ? (
+                  value
+                ) : (
+                  <>
+                    <span class="redacted" aria-hidden="true">
+                      {value}
+                    </span>
+                    <span class="visually-hidden">{privacy.dropped}</span>
+                  </>
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div>
+      <h3>{privacy.outputTitle}</h3>
+      <pre tabindex="0">{output}</pre>
+      <p><a href={links.payloadFilter}>{privacy.filter}</a></p>
+    </div>
+  </div>
+
+  <ul class="facts">
+    {privacy.facts.map((fact) => <li>{fact}</li>)}
+  </ul>
+</section>

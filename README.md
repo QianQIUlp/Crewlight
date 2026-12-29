@@ -4,12 +4,23 @@
 
 <h1 align="center">Crewlight</h1>
 
-<p align="center"><strong>Local Agent Attention Inbox for concurrent coding work.</strong></p>
+<p align="center"><strong>See which coding agent is waiting for you.</strong></p>
 
 <p align="center">
+  <a href="https://crewlight.qiu.works">Website</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="https://github.com/QianQIUlp/Crewlight/actions/workflows/ci.yml">CI</a>
 </p>
+
+An agent that stops to ask for permission looks just like one that is still
+working, until you open its terminal. Crewlight puts every Claude Code and
+Codex session on your computer in one list and moves the one that needs you to
+the top. It stays right when an agent runs several tools at once
+([how](docs/decisions/0001-concurrent-session-state.md)) and when Crewlight
+itself is killed and restarted ([how](docs/decisions/0002-crash-recovery.md)).
+Both are in this repository and not yet in the v0.5.0 download.
+
+![The Crewlight desktop app. An amber band says that one session needs you, and the list shows it first.](assets/readme/crewlight-desktop.webp)
 
 > v0.5.0 is a Windows-first candidate. Windows x64 is the planned
 > Supported platform (unsigned); Linux and macOS are Preview; Remote is Beta.

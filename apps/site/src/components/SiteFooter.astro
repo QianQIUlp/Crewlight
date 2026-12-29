@@ -1,0 +1,32 @@
+---
+import { links, type Copy } from "../content";
+import Mark from "./Mark.astro";
+
+interface Props {
+  copy: Copy;
+}
+const { footer, switchLanguage } = Astro.props.copy;
+const [beforeAuthor, afterAuthor] = footer.author.split("{author}");
+const [beforeType, afterType] = footer.typeface.split("{typeface}");
+---
+
+<footer class="foot">
+  <div class="wrap foot__row">
+    <Mark />
+    <div>
+      <p>{beforeAuthor}<a href={links.author}>QianQIUlp</a>{afterAuthor}</p>
+      <p>{beforeType}<a href={links.typeface}>B612</a>{afterType}</p>
+    </div>
+    <p class="link-row">
+      <a href={links.repository}>{footer.links.source}</a>
+      <a href={links.issues}>{footer.links.issues}</a>
+      <a href={links.architecture}>{footer.links.architecture}</a>
+      <a href={links.license}>{footer.links.license}</a>
+      <a
+        href={switchLanguage.href}
+        hreflang={switchLanguage.lang}
+        lang={switchLanguage.lang}>{switchLanguage.label}</a
+      >
+    </p>
+  </div>
+</footer>
