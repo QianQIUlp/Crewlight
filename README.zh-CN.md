@@ -18,7 +18,7 @@ Crewlight 把你电脑上所有 Claude Code 和 Codex 会话收进一个列表�
 再启动，也还记得谁在等你（[做法](docs/decisions/0002-crash-recovery.md)）。这两项
 已经在仓库里，v0.5.0 安装包还没有。
 
-![Crewlight 桌面应用：琥珀色横幅写着有一个会话需要你，下面的列表把它排在第一个](assets/readme/crewlight-desktop.webp)
+![Crewlight 桌面应用：顶部横幅写着有一个会话需要你，下面的列表把它排在第一个](assets/readme/crewlight-desktop.webp)
 
 > v0.5.0 是 Windows-first 候选版本。Windows x64 计划标记为
 > Supported（未签名）；Linux/macOS 仅保留源码验证，不发布 v0.5 原生

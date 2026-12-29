@@ -1,17 +1,17 @@
 /*
- * The companion is the lamp itself: the whole window lights up when a session
- * needs the user, and stays neutral otherwise.
+ * The companion is the lamp itself: the window takes on a warm light when a
+ * session needs the user, and stays quiet otherwise.
  */
 @font-face {
-  font-family: "B612";
+  font-family: "Rubik";
   font-weight: 400;
-  src: url("./fonts/b612-latin-400-normal.woff2") format("woff2");
+  src: url("./fonts/rubik-latin-400-normal.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "B612";
-  font-weight: 700;
-  src: url("./fonts/b612-latin-700-normal.woff2") format("woff2");
+  font-family: "Rubik";
+  font-weight: 500;
+  src: url("./fonts/rubik-latin-500-normal.woff2") format("woff2");
 }
 
 @font-face {
@@ -22,17 +22,20 @@
 
 :root {
   color-scheme: light dark;
-  --ground: light-dark(#dfe3e2, #151817);
-  --strip: light-dark(#fafbfa, #202423);
-  --ink: light-dark(#121514, #eef1f0);
-  --muted: light-dark(#4b5350, #a7b0ad);
-  --line: light-dark(#a3acaa, #4a524f);
-  --fault: light-dark(#b3261e, #ff8a7d);
-  --lamp: #ffb000;
-  --lamp-ink: #121514;
+  --ground: light-dark(#f4f7f3, #18221e);
+  --strip: light-dark(#ffffff, #212e29);
+  --ink: light-dark(#1f2d28, #e6eee9);
+  --muted: light-dark(#586861, #a0b2a9);
+  --line: light-dark(#ccd7cf, #3a4a43);
+  --action: light-dark(#2d5448, #cfe4d9);
+  --action-ink: light-dark(#ffffff, #18221e);
+  --fault: light-dark(#ad4334, #f19c8f);
+  --lamp: #f2b65c;
+  --glow: color-mix(in oklab, var(--lamp) 52%, #ffffff);
+  --glow-ink: #1f2d28;
   font-family:
-    "B612", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Segoe UI",
-    system-ui, sans-serif;
+    "Rubik", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC",
+    "Segoe UI", system-ui, sans-serif;
 }
 
 *,
@@ -57,6 +60,12 @@ h1,
 h2,
 p {
   margin: 0;
+}
+
+h1,
+h2,
+strong {
+  font-weight: 500;
 }
 
 button {
@@ -84,7 +93,7 @@ button {
   height: 100%;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 14px;
   background: var(--ground);
   color: var(--ink);
   font-size: 0.875rem;
@@ -112,7 +121,7 @@ button {
   width: 1.75rem;
   height: 1.75rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   background: none;
   place-items: center;
 }
@@ -182,13 +191,13 @@ button {
 
 /* Lit: titlebar and summary become one field of light. */
 body[data-state="needs-you"] :is(.titlebar, .compact-overview) {
-  background: var(--lamp);
-  color: var(--lamp-ink);
+  background: var(--glow);
+  color: var(--glow-ink);
 }
 
 body:not(.expanded)[data-state="needs-you"] .surface {
   border-color: var(--lamp);
-  background: var(--lamp);
+  background: var(--glow);
 }
 
 body[data-state="failed"] .summary-copy h1 {
@@ -245,7 +254,7 @@ body[data-state="failed"] .summary-copy h1 {
 }
 
 .filter-chip[aria-pressed="true"] {
-  font-weight: 700;
+  font-weight: 500;
   text-decoration-color: currentcolor;
 }
 
@@ -264,7 +273,7 @@ body[data-state="failed"] .summary-copy h1 {
   align-items: center;
   gap: 0 0.75rem;
   padding: 0.55rem 0.75rem;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--strip);
 }
 
@@ -277,7 +286,7 @@ body[data-state="failed"] .summary-copy h1 {
 
 .session-title {
   overflow: hidden;
-  font-weight: 700;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -306,8 +315,7 @@ body[data-state="failed"] .summary-copy h1 {
 }
 
 .tone-action {
-  background: var(--lamp);
-  color: var(--lamp-ink);
+  background: color-mix(in oklab, var(--lamp) 24%, var(--strip));
 }
 
 .tone-action .session-meta {
@@ -318,7 +326,12 @@ body[data-state="failed"] .summary-copy h1 {
   text-decoration-color: currentcolor;
 }
 
-:is(.tone-action, .tone-done) .session-lamp {
+.tone-action .session-lamp {
+  border-color: var(--lamp);
+  background: var(--lamp);
+}
+
+.tone-done .session-lamp {
   background: currentcolor;
 }
 
@@ -328,7 +341,7 @@ body[data-state="failed"] .summary-copy h1 {
 }
 
 .tone-error .session-lamp {
-  border-radius: 1px;
+  border-radius: 3px;
   background: currentcolor;
 }
 
@@ -337,7 +350,7 @@ body[data-state="failed"] .summary-copy h1 {
 }
 
 .global-diagnostic {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .connection-state,
@@ -351,7 +364,7 @@ body[data-state="failed"] .summary-copy h1 {
 
 .connection-state code {
   padding: 0.5rem 0.7rem;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--strip);
   font-family: "Noto Sans Mono Subset", Consolas, Menlo, monospace;
   font-size: 0.8125rem;
@@ -366,15 +379,15 @@ body[data-state="failed"] .summary-copy h1 {
 .secondary-button {
   min-height: 2.1rem;
   padding: 0.3rem 0.8rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 4px;
-  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--strip);
 }
 
 .primary-button {
-  background: var(--ink);
-  color: var(--ground);
-  font-weight: 700;
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-ink);
 }
 
 .panel-footer {

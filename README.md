@@ -20,7 +20,7 @@ the top. It stays right when an agent runs several tools at once
 itself is killed and restarted ([how](docs/decisions/0002-crash-recovery.md)).
 Both are in this repository and not yet in the v0.5.0 download.
 
-![The Crewlight desktop app. An amber band says that one session needs you, and the list shows it first.](assets/readme/crewlight-desktop.webp)
+![The Crewlight desktop app. A band at the top says that one session needs you, and the list shows it first.](assets/readme/crewlight-desktop.webp)
 
 > v0.5.0 is a Windows-first candidate. Windows x64 is the planned
 > Supported platform (unsigned); Linux and macOS are Preview; Remote is Beta.

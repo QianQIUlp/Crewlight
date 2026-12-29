@@ -77,17 +77,21 @@ describe("desktop accessibility regressions", () => {
       [
         ...css
           .replace(/\/\*[\s\S]*?\*\//gu, "")
-          .matchAll(/([^{}]+)\{[^{}]*background: var\(--lamp\)/gu),
+          .matchAll(
+            /([^{}]+)\{[^{}]*background: [^;]*var\(--(?:lamp|glow)\)/gu,
+          ),
       ].map(([, selector]) => selector!.trim());
     expect(litSelectors(desktop!)).toEqual([
       ".nav-badge",
       '.lamp-band[data-lit="true"]',
       '.session-card[data-tone="attention"]',
+      '.session-card[data-tone="attention"] .session-lamp',
     ]);
     expect(litSelectors(companion!)).toEqual([
       'body[data-state="needs-you"] :is(.titlebar, .compact-overview)',
       'body:not(.expanded)[data-state="needs-you"] .surface',
       ".tone-action",
+      ".tone-action .session-lamp",
     ]);
   });
 

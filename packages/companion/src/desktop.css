@@ -1,17 +1,17 @@
 /*
- * One rule carries the whole surface: color means that somebody needs you.
- * Everything else is ink on a neutral panel. --lamp is that color.
+ * A quiet green room with one lamp in it. --lamp is only used for a session
+ * that needs the user, so its light is what the eye finds first.
  */
 @font-face {
-  font-family: "B612";
+  font-family: "Rubik";
   font-weight: 400;
-  src: url("./fonts/b612-latin-400-normal.woff2") format("woff2");
+  src: url("./fonts/rubik-latin-400-normal.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "B612";
-  font-weight: 700;
-  src: url("./fonts/b612-latin-700-normal.woff2") format("woff2");
+  font-family: "Rubik";
+  font-weight: 500;
+  src: url("./fonts/rubik-latin-500-normal.woff2") format("woff2");
 }
 
 @font-face {
@@ -22,58 +22,63 @@
 
 :root {
   --font:
-    "B612", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Segoe UI",
-    system-ui, sans-serif;
+    "Rubik", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC",
+    "Segoe UI", system-ui, sans-serif;
   --mono: "Noto Sans Mono Subset", Consolas, Menlo, monospace;
   font-family: var(--font);
 }
 
 body {
   color-scheme: light;
-  --ground: #dfe3e2;
-  --sidebar-surface: #d2d7d6;
-  --strip: #fafbfa;
-  --strip-hover: #f0f3f2;
-  --ink: #121514;
-  --muted: #4b5350;
-  --line: #b4bcb9;
-  --lamp: #ffb000;
-  --lamp-ink: #121514;
-  --fault: #b3261e;
+  --ground: #f4f7f3;
+  --sidebar-surface: #e5ede7;
+  --strip: #ffffff;
+  --ink: #1f2d28;
+  --muted: #586861;
+  --line: #ccd7cf;
+  --action: #2d5448;
+  --action-ink: #ffffff;
+  --lamp: #f2b65c;
+  --glow: color-mix(in oklab, var(--lamp) 34%, var(--strip));
+  --fault: #ad4334;
 }
 
 body[data-theme="dark"] {
   color-scheme: dark;
-  --ground: #151817;
-  --sidebar-surface: #0d0f0e;
-  --strip: #202423;
-  --strip-hover: #292e2c;
-  --ink: #eef1f0;
-  --muted: #a7b0ad;
-  --line: #3c4340;
-  --fault: #ff8a7d;
+  --ground: #18221e;
+  --sidebar-surface: #121b17;
+  --strip: #212e29;
+  --ink: #e6eee9;
+  --muted: #a0b2a9;
+  --line: #3a4a43;
+  --action: #cfe4d9;
+  --action-ink: #18221e;
+  --glow: color-mix(in oklab, var(--lamp) 20%, var(--strip));
+  --fault: #f19c8f;
 }
 
 @media (prefers-color-scheme: dark) {
   body[data-theme="system"] {
     color-scheme: dark;
-    --ground: #151817;
-    --sidebar-surface: #0d0f0e;
-    --strip: #202423;
-    --strip-hover: #292e2c;
-    --ink: #eef1f0;
-    --muted: #a7b0ad;
-    --line: #3c4340;
-    --fault: #ff8a7d;
+    --ground: #18221e;
+    --sidebar-surface: #121b17;
+    --strip: #212e29;
+    --ink: #e6eee9;
+    --muted: #a0b2a9;
+    --line: #3a4a43;
+    --action: #cfe4d9;
+    --action-ink: #18221e;
+    --glow: color-mix(in oklab, var(--lamp) 20%, var(--strip));
+    --fault: #f19c8f;
   }
 }
 
 body[data-accent="teal"] {
-  --lamp: #43d3bb;
+  --lamp: #5cc4ad;
 }
 
 body[data-accent="azure"] {
-  --lamp: #7dbcff;
+  --lamp: #84b5ec;
 }
 
 body[data-density="compact"] {
@@ -119,6 +124,14 @@ dd {
   margin: 0;
 }
 
+h1,
+h2,
+h3,
+h4,
+strong {
+  font-weight: 500;
+}
+
 h3 {
   font-size: 1.125rem;
   line-height: 1.3;
@@ -147,7 +160,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
 }
 
@@ -156,22 +169,22 @@ button:disabled {
 .text-button {
   min-height: 2.25rem;
   padding: 0.35rem 0.9rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
 .primary-button {
-  background: var(--ink);
-  color: var(--ground);
-  font-weight: 700;
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-ink);
 }
 
 .secondary-button {
-  background: transparent;
+  background: var(--strip);
 }
 
 .secondary-button:hover:enabled {
-  background: var(--strip);
+  border-color: var(--action);
 }
 
 .text-button,
@@ -181,7 +194,7 @@ button:disabled {
   background: none;
   text-decoration: underline;
   text-decoration-color: var(--line);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
 
@@ -233,12 +246,12 @@ button:disabled {
 }
 
 .product-mark rect {
-  fill: var(--ink);
+  fill: var(--action);
 }
 
 .product-mark path {
   fill: none;
-  stroke: var(--ground);
+  stroke: var(--action-ink);
   stroke-width: 9;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -267,26 +280,26 @@ button:disabled {
   min-height: 2.1rem;
   padding: 0.3rem 0.6rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: 8px;
   background: none;
   text-align: start;
 }
 
 .nav-button:hover:enabled {
-  background: var(--ground);
+  background: color-mix(in oklab, var(--strip) 45%, transparent);
 }
 
 .nav-button.active {
   background: var(--strip);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .nav-badge {
   min-width: 1.5rem;
-  border-radius: 4px;
+  border-radius: 99px;
   background: var(--lamp);
-  color: var(--lamp-ink);
-  font-weight: 700;
+  color: #1f2d28;
+  font-size: 0.8125rem;
   text-align: center;
 }
 
@@ -339,7 +352,7 @@ button:disabled {
 }
 
 .status-badge {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .status-badge.error,
@@ -350,8 +363,8 @@ button:disabled {
 .notice {
   margin-bottom: 1rem;
   padding: 0.6rem 0.9rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   background: var(--strip);
 }
 
@@ -367,13 +380,12 @@ button:disabled {
   justify-content: space-between;
   gap: 1rem 2rem;
   padding: 1.25rem 1.4rem;
-  border-radius: 6px;
+  border-radius: 14px;
   background: var(--strip);
 }
 
 .lamp-band[data-lit="true"] {
-  background: var(--lamp);
-  color: var(--lamp-ink);
+  background: var(--glow);
 }
 
 .lamp-band > div {
@@ -381,10 +393,9 @@ button:disabled {
 }
 
 .lamp-band h3 {
-  font-size: 2.1rem;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-  word-spacing: -0.06em;
+  font-size: 1.9rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 .lamp-band p {
@@ -408,7 +419,7 @@ button:disabled {
 .lamp-counts dd {
   order: -1;
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.2;
 }
 
@@ -421,7 +432,7 @@ button:disabled {
 /* Session strips */
 .session-grid {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 
 .session-card {
@@ -432,7 +443,7 @@ button:disabled {
   align-items: center;
   gap: 0 1rem;
   padding: var(--strip-pad) 1rem;
-  border-radius: 4px;
+  border-radius: 10px;
   background: var(--strip);
 }
 
@@ -470,17 +481,17 @@ button:disabled {
 }
 
 .session-card[data-tone="active"] .session-lamp {
-  border-color: var(--ink);
+  border-color: var(--action);
 }
 
 .session-card[data-tone="quiet"] .session-lamp {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--action);
+  background: var(--action);
 }
 
 .session-card[data-tone="error"] .session-lamp {
   border-color: var(--fault);
-  border-radius: 1px;
+  border-radius: 3px;
   background: var(--fault);
 }
 
@@ -490,17 +501,17 @@ button:disabled {
 
 .session-card[data-tone="stale"] .session-lamp {
   border-style: dotted;
-  border-color: var(--ink);
+  border-color: var(--action);
 }
 
 .session-card[data-tone="attention"] {
-  background: var(--lamp);
-  color: var(--lamp-ink);
+  background: var(--glow);
 }
 
 .session-card[data-tone="attention"] .session-lamp {
-  border-color: var(--lamp-ink);
-  background: var(--lamp-ink);
+  border-color: var(--lamp);
+  background: var(--lamp);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--lamp) 35%, transparent);
 }
 
 .session-card[data-tone="attention"] :is(.session-meta, .session-age) {
@@ -513,8 +524,8 @@ button:disabled {
 
 .empty-state {
   padding: 2rem 1rem;
-  border: 1.5px dashed var(--line);
-  border-radius: 6px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
 }
 
 /* Other panels: a rule and a title instead of a box */
@@ -539,7 +550,7 @@ button:disabled {
   align-content: start;
   gap: 1rem;
   padding-top: 0.75rem;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 
 .card-heading {
@@ -549,7 +560,7 @@ button:disabled {
 
 summary {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 details[open] > :not(summary) {
@@ -585,7 +596,7 @@ details[open] > :not(summary) {
   align-content: start;
   gap: 0.35rem;
   padding: 0.8rem 1rem;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--strip);
 }
 
@@ -599,7 +610,7 @@ details[open] > :not(summary) {
 }
 
 .integration-card.highlight {
-  outline: 2px solid var(--ink);
+  outline: 1.5px solid var(--action);
 }
 
 .integration-topline {
@@ -646,8 +657,8 @@ details[open] > :not(summary) {
   width: min(100%, 18rem);
   min-height: 2.25rem;
   padding: 0.3rem 0.6rem;
-  border: 1.5px solid var(--muted);
-  border-radius: 4px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
   background: var(--strip);
 }
 
@@ -662,7 +673,7 @@ input[type="checkbox"] {
   width: 1.1rem;
   height: 1.1rem;
   margin: 0.15rem 0 0;
-  accent-color: var(--ink);
+  accent-color: var(--action);
 }
 
 .accent-grid {
@@ -677,13 +688,13 @@ input[type="checkbox"] {
   gap: 0.6rem;
   min-height: 2.5rem;
   padding: 0.35rem 0.9rem 0.35rem 0.5rem;
-  border: 1.5px solid var(--line);
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   background: var(--strip);
 }
 
 .accent-option.active {
-  border-color: var(--ink);
+  border-color: var(--action);
 }
 
 .accent-option strong {
@@ -691,22 +702,22 @@ input[type="checkbox"] {
 }
 
 .accent-option.active strong {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .accent-swatch {
   width: 1.4rem;
   height: 1.4rem;
   border-radius: 50%;
-  background: #ffb000;
+  background: #f2b65c;
 }
 
 .accent-option[data-accent="teal"] .accent-swatch {
-  background: #43d3bb;
+  background: #5cc4ad;
 }
 
 .accent-option[data-accent="azure"] .accent-swatch {
-  background: #7dbcff;
+  background: #84b5ec;
 }
 
 /* First run */
@@ -728,7 +739,7 @@ input[type="checkbox"] {
   display: grid;
   gap: 0.1rem;
   padding: 0.5rem 0.7rem;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--strip);
   color: var(--muted);
   font-size: 0.8125rem;
@@ -743,8 +754,8 @@ input[type="checkbox"] {
 }
 
 .onboarding-step.active {
-  background: var(--ink);
-  color: var(--ground);
+  background: var(--action);
+  color: var(--action-ink);
 }
 
 .onboarding-body {
@@ -759,7 +770,7 @@ input[type="checkbox"] {
   display: grid;
   place-items: center;
   padding: 1.5rem;
-  background: rgb(0 0 0 / 55%);
+  background: rgb(16 28 23 / 45%);
 }
 
 .modal-dialog {
@@ -767,7 +778,7 @@ input[type="checkbox"] {
   gap: 1rem;
   width: min(100%, 34rem);
   padding: 1.5rem;
-  border-radius: 6px;
+  border-radius: 14px;
   background: var(--ground);
 }
 

@@ -725,7 +725,7 @@ function createDesktopWindow(): BrowserWindow {
     height: MAIN_WINDOW_SIZE.height,
     minWidth: 980,
     minHeight: 680,
-    backgroundColor: "#dfe3e2",
+    backgroundColor: "#f4f7f3",
     icon: join(outputDirectory, "crewlight-icon.png"),
     show: false,
     title: "Crewlight Desktop",
