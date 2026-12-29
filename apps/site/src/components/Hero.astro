@@ -1,29 +1,37 @@
 ---
-import { links, type Copy } from "../content";
-import Stage from "./Stage.astro";
+import type { Copy } from "../content";
+import { AGENTS } from "../lib/agents";
 
 interface Props {
-  copy: Copy;
+  copy: Copy["hero"];
 }
 const { copy } = Astro.props;
-const { hero } = copy;
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title" class="wrap">
-    <span class="hero__on">
-      {hero.titleOn.map((line) => <span>{line}</span>)}
-    </span>
-    <span class="hero__off">
-      {hero.titleOff.map((line) => <span>{line}</span>)}
-    </span>
-  </h1>
-  <Stage copy={copy.stage}>
-    <p class="hero__lead">{hero.lead}</p>
-    <p class="actions">
-      <a class="button" href="#install">{hero.install}</a>
-      <a href={links.repository}>{hero.source}</a>
-    </p>
-    <p class="small">{hero.facts}</p>
-  </Stage>
+<section class="hero" data-hero data-waiting={JSON.stringify(copy.waiting)}>
+  <div class="hero__text wrap">
+    <h1>
+      <span>{copy.title}</span>{" "}
+      <span data-title>{copy.waiting[1]}</span>
+    </h1>
+    <p class="hero__lead">{copy.lead}</p>
+    <a class="button" href="#install">{copy.install}</a>
+  </div>
+  <ul class="crew" aria-label={copy.crew}>
+    {
+      AGENTS.map(({ id }) => (
+        <li data-agent={id} data-lit={id === copy.opening || undefined}>
+          <button type="button">
+            <span class="crew__name">{id}</span>{" "}
+            <span class="crew__act">{copy.allow}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="visually-hidden" role="status" data-status></p>
 </section>
+
+<script>
+  import "../scripts/hero";
+</script>

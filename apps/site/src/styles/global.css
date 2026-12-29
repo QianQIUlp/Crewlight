@@ -378,63 +378,176 @@ pre {
   font-weight: 600;
 }
 
-.bar__nav {
-  display: none;
-  gap: 1.75rem;
-}
-
-/* Hero: five terminals, side by side, from edge to edge */
+/*
+ * Five agents in the dark, and a beam of light on each one that waits. The beam
+ * lies over everything else on the screen and turns its colors around:
+ * "difference" makes the lamp color out of the ground, and ink out of the text.
+ */
 .hero {
-  padding-block-start: clamp(0.75rem, 3svh, 2.5rem);
-}
+  --ground: #0c1c16;
+  --beam: #fff7c6;
+  /* Warm enough to turn into a neutral ink */
+  --text: #ede8de;
+  --quiet: #b0b6a8;
 
-.hero h1 {
+  position: relative;
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 2.5rem;
+  /* The next part shows at the bottom of the screen. */
+  min-height: calc(100svh - 2.5rem);
+  margin-top: -4rem;
+  padding-block: 4rem 0;
+  background: var(--ground);
+  color: var(--text);
 }
 
-/* Both titles share one place, so an answer moves nothing. */
-.hero__on,
-.hero__off {
-  grid-area: 1 / 1;
-  transition: opacity 300ms;
+.bar:has(+ main > .hero) {
+  position: relative;
+  z-index: 1;
+  color: #ede8de;
 }
 
-[data-lamp="on"] .hero__off,
-[data-lamp="off"] .hero__on {
-  visibility: hidden;
-  opacity: 0;
-}
-
-.hero h1 span > span {
-  display: block;
+/* Text and columns both start at the edge of the screen, however wide it is. */
+.bar:has(+ main > .hero) .wrap,
+.hero .wrap {
+  padding-inline: var(--gutter);
 }
 
 .hero__text {
   display: grid;
-  align-items: end;
-  gap: 1.5rem var(--gap);
-  margin-top: clamp(1rem, 2.5svh, 1.75rem);
+  align-content: center;
+  justify-items: start;
+  gap: clamp(1.25rem, 3.5svh, 2.25rem);
+  padding-top: 1.25rem;
 }
 
-.hero__text > div:first-child {
-  display: grid;
-  gap: 1rem;
+.hero h1 {
+  font-size: clamp(2.6rem, min(12vw, 10svh), 5rem);
+}
+
+.hero h1 > span {
+  display: block;
 }
 
 .hero__lead {
-  max-width: 42rem;
+  max-width: 34em;
+  color: var(--quiet);
+  font-size: clamp(1.125rem, 1.35vw, 1.5rem);
+}
+
+.hero__lead:lang(zh) {
+  word-break: keep-all;
+}
+
+.hero .button {
+  --button: var(--text);
+  --button-ink: var(--ink);
+  --button-hover: #ffffff;
+}
+
+.crew {
+  --shut: scaleX(0);
+
+  display: grid;
+  list-style: none;
+}
+
+.crew li {
+  position: relative;
+}
+
+.crew li::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: var(--beam);
+  mix-blend-mode: difference;
+  pointer-events: none;
+  transform: var(--shut);
+  transform-origin: left;
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  content: "";
+}
+
+.crew li[data-lit]::after {
+  transform: none;
+}
+
+.crew button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  width: 100%;
+  padding: 0.7rem var(--gutter);
+  text-align: start;
+}
+
+.crew button:focus-visible {
+  outline-offset: -6px;
+}
+
+.crew li:not([data-lit]) {
+  color: var(--quiet);
+}
+
+.crew__name {
+  font-weight: 600;
   font-size: 1.125rem;
 }
 
-.hero__text .small {
-  max-width: 42rem;
+.crew__act {
+  visibility: hidden;
+  box-shadow: inset 0 -1px currentcolor;
 }
 
-.actions {
+.crew [data-lit] .crew__act {
+  visibility: visible;
+}
+
+/* The same agents without Crewlight: five terminals, from edge to edge */
+.search {
+  padding-block: clamp(3.5rem, 7vw, 6rem) 1rem;
+}
+
+.search__top {
+  display: grid;
+  align-items: end;
+  gap: 1.5rem var(--gap);
+  margin-bottom: clamp(1.75rem, 4svh, 2.75rem);
+}
+
+.search h2 {
+  display: grid;
+}
+
+/* Both titles share one place, so an answer moves nothing. */
+.search h2 > span {
+  grid-area: 1 / 1;
+  transition: opacity 300ms;
+}
+
+.search[data-on] .search__off,
+.search:not([data-on]) .search__on {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.search__message {
+  margin-block: 1.25rem 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.search__foot {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.75rem;
+  justify-content: space-between;
+  gap: 0.5rem var(--gap);
+  padding-block: 1rem;
 }
 
 .floating {
@@ -461,25 +574,6 @@ pre {
 
 .companion[data-expanded] iframe {
   height: 420px;
-}
-
-.stage__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1.75rem;
-  margin-block: clamp(1.5rem, 4svh, 2.5rem) 0.9rem;
-}
-
-.stage__bar p {
-  flex: 1 1 14rem;
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.stage__clock {
-  font-variant-numeric: tabular-nums;
 }
 
 .terminals {
@@ -520,7 +614,7 @@ pre {
   background: var(--white);
 }
 
-.terminal h2 {
+.terminal h3 {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -530,7 +624,7 @@ pre {
   line-height: 1.5;
 }
 
-.terminal h2 span {
+.terminal h3 span {
   color: var(--muted);
   font-weight: 400;
   font-size: 0.875rem;
@@ -562,7 +656,7 @@ pre {
   color: var(--muted);
 }
 
-.terminal[data-lit] :is(.result, h2 span) {
+.terminal[data-lit] :is(.result, h3 span) {
   color: inherit;
 }
 
@@ -577,10 +671,6 @@ pre {
 .question button:hover {
   background: var(--ink);
   color: #ffffff;
-}
-
-.stage__note {
-  padding-block: 1rem clamp(3.5rem, 7vw, 6rem);
 }
 
 /* A morning: the time that five agents stand still */
@@ -1573,11 +1663,11 @@ details + .link-row {
     height: 6.4rem;
   }
 
-  .terminal h2 {
+  .terminal h3 {
     display: block;
   }
 
-  .terminal h2 span {
+  .terminal h3 span {
     display: block;
   }
 
@@ -1618,11 +1708,7 @@ details + .link-row {
 }
 
 @media (min-width: 52rem) {
-  .bar__nav {
-    display: flex;
-  }
-
-  .hero__text {
+  .search__top {
     grid-template-columns: minmax(0, 1fr) 23.25rem;
   }
 
@@ -1681,26 +1767,54 @@ details + .link-row {
 }
 
 @media (min-width: 64rem) {
-  /* The title takes one line, from side to side. */
+  .bar:has(+ main > .hero),
   .hero {
-    --above: 32rem;
+    --gutter: 5vw;
   }
 
+  /* At these sizes, the first beam falls on the word "you". */
   .hero h1 {
-    font-size: clamp(3rem, min(4.9vw, 13svh), 4.6rem);
+    font-size: min(7.19vw, 16svh);
   }
 
   .hero h1:lang(zh) {
-    font-size: clamp(3rem, min(6.4vw, 13svh), 6rem);
+    font-size: min(7.03vw, 15.5svh);
   }
 
-  .hero h1 span > span {
-    display: inline;
+  /* Every column reaches from the top of the screen to the bottom. */
+  .hero__text {
+    padding-bottom: 6.5rem;
   }
 
-  .hero__lead,
-  .hero__text .small {
-    max-width: 52rem;
+  .crew {
+    --shut: scaleY(0);
+
+    position: absolute;
+    inset: 0;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .crew li::after {
+    transform-origin: top;
+  }
+
+  .crew button {
+    display: grid;
+    align-content: end;
+    justify-content: start;
+    justify-items: start;
+    height: 100%;
+    padding: 1.5rem 1rem 1.5rem var(--gutter);
+  }
+
+  .crew li:not([data-lit]) button:hover {
+    background: rgb(255 255 255 / 5%);
+  }
+
+  /* Above the columns, which are buttons, and below the beams */
+  .hero__text > * {
+    position: relative;
+    z-index: 1;
   }
 
   .intro {
@@ -1732,7 +1846,7 @@ details + .link-row {
     grid-template-columns: none;
     gap: 0.75rem;
     /* The question stands at the bottom, so all of it has to fit the screen. */
-    height: clamp(11rem, 100svh - var(--above), 30rem);
+    height: clamp(11rem, 100svh - 27rem, 26rem);
     padding: 0.8rem 1rem 1rem;
     border-top: 0;
   }
@@ -1741,7 +1855,7 @@ details + .link-row {
     border-inline-start: 1px solid var(--line);
   }
 
-  .terminal h2 {
+  .terminal h3 {
     display: flex;
   }
 
@@ -1779,7 +1893,8 @@ details + .link-row {
 
 /* What only works with a script */
 @media (scripting: none) {
-  [data-invitation],
+  .crew__act,
+  .search .link-button,
   .app__act,
   .crash__command,
   .crash__message,
@@ -1791,6 +1906,10 @@ details + .link-row {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  .crew [data-lit]::after {
+    animation: shine 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .terminal__lines > .job,
@@ -1846,6 +1965,12 @@ details + .link-row {
 
   .install [data-for] {
     animation: settle 260ms ease-out;
+  }
+}
+
+@keyframes shine {
+  from {
+    transform: var(--shut);
   }
 }
 

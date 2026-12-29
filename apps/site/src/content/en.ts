@@ -5,42 +5,42 @@ export const en = {
     description:
       "Crewlight puts every Claude Code and Codex session on your computer in one list, with the one that needs you on top. Free and open source.",
     imageAlt:
-      "Five terminals with coding agents, and Crewlight's small window, which names the one that waits for you",
+      "The names of five coding agents in the dark, and a beam of light on the one that waits for you",
   },
   skip: "Skip to content",
   home: "Crewlight home",
   switchLanguage: { label: "中文", href: "/zh/", lang: "zh-CN" },
-  nav: {
-    label: "On this page",
-    items: [
-      { label: "Try it", href: "#app" },
-      { label: "Reliability", href: "#parallel" },
-      { label: "Privacy", href: "#privacy" },
-      { label: "Install", href: "#install" },
-    ],
-  },
   hero: {
-    titleOn: ["Five agents. ", "One is waiting for you."],
-    titleOff: ["Five agents. ", "None of them needs you."],
-    lead: "An agent that stops to ask for permission looks just like one that is still working, until you open its terminal. Crewlight puts every Claude Code and Codex session in one list and moves the one that needs you to the top.",
+    title: "Five agents.",
+    /** One sentence for every number of agents that wait, from none to all. */
+    waiting: [
+      "None of them needs you.",
+      "One is waiting for you.",
+      "Two are waiting for you.",
+      "Three are waiting for you.",
+      "Four are waiting for you.",
+      "All of them are waiting.",
+    ],
+    lead: "Crewlight watches all your Claude Code and Codex sessions and tells you which one is waiting. Free and open source.",
     install: "Install",
-    source: "View source on GitHub",
-    facts:
-      "A free, open-source desktop app for Windows, macOS and Linux. Runs on your own computer, no account needed.",
+    crew: "Five agents",
+    /** Who waits when the page opens: the beam falls on the word "you". */
+    opening: "checkout-api",
+    allow: "Approve in terminal",
   },
-  stage: {
+  search: {
+    off: "Without Crewlight, you search one terminal after another.",
+    on: "With Crewlight, one glance at a small window will do.",
     label: "Five terminals",
-    find: "One of these terminals has stopped and is waiting for you. Click it.",
+    find: "One of them has stopped and is waiting for you. Click it.",
     wrong: "{id} is still working. Keep looking.",
-    found:
-      "Yes, {id}. That took you {seconds} seconds. From now on, a glance at the small window will do.",
-    reveal: "It is {id}. With Crewlight open, the small window lights up.",
+    found: "Yes, {id}. That took you {seconds} seconds.",
+    reveal: "It is {id}.",
     waiting: "{id} is waiting for you. Answer in its terminal.",
     answered:
       "{id} is back at work. The light goes out when the command has ended.",
     calm: "Everyone is working. Nothing for you to do.",
-    invitation: "Crewlight is not open",
-    turnOn: "Open Crewlight",
+    turnOn: "Stop searching and open Crewlight",
     turnOff: "Close it and search again",
     pause: "Pause",
     resume: "Resume",
@@ -318,7 +318,7 @@ export const en = {
     copy: "Copy",
     copied: "Copied",
     source: {
-      lead: "Start it from source to get the version described on this page. You need Git and Node.js 22 or newer.",
+      lead: "Start it from source to get the version described on this page. You need Git and Node.js 22 or newer, and no account.",
       build: "Get it and build it.",
       buildCode:
         "git clone https://github.com/QianQIUlp/Crewlight.git\ncd Crewlight\ncorepack enable\npnpm install --frozen-lockfile\npnpm build",

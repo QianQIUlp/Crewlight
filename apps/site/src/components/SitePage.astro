@@ -10,6 +10,7 @@ import Install from "./Install.astro";
 import Morning from "./Morning.astro";
 import ParallelProof from "./ParallelProof.astro";
 import Privacy from "./Privacy.astro";
+import Search from "./Search.astro";
 import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
 
@@ -23,12 +24,13 @@ if (locale === "zh") {
 }
 ---
 
-<BaseLayout locale={locale} {...copy.meta}>
+<BaseLayout locale={locale} {...copy.meta} themeColor="#0c1c16">
   <a class="skip" href="#main">{copy.skip}</a>
   <span id="top"></span>
   <SiteHeader copy={copy} />
   <main id="main">
-    <Hero copy={copy} />
+    <Hero copy={copy.hero} />
+    <Search copy={copy.search} />
     <Morning copy={copy.morning} />
     <AppTour copy={copy.app} />
     <ParallelProof copy={copy} />

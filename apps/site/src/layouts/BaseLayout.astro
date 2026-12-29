@@ -13,6 +13,8 @@ interface Props {
   description: string;
   imageAlt: string;
   robots?: string;
+  /** The color at the top of the page */
+  themeColor?: string;
 }
 
 const {
@@ -21,6 +23,7 @@ const {
   description,
   imageAlt,
   robots = "index, follow",
+  themeColor = "#f4f7f3",
 } = Astro.props;
 const zh = locale === "zh";
 const site = Astro.site ?? new URL("https://crewlight.qiu.works");
@@ -52,7 +55,7 @@ const fonts = [
       ))
     }
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f4f7f3" />
+    <meta name="theme-color" content={themeColor} />
     <meta name="color-scheme" content="light" />
     <meta name="description" content={description} />
     <meta name="application-name" content="Crewlight" />
@@ -76,7 +79,7 @@ const fonts = [
     <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
   </head>
-  <body data-lamp="on">
+  <body>
     <slot />
   </body>
 </html>

@@ -1,24 +1,35 @@
 ---
 import companionPicture from "../assets/screens/companion.webp";
 import type { Copy } from "../content";
-import { AGENTS, OPENING_QUESTION } from "../lib/agents";
+import { AGENTS, FIRST_SEARCH } from "../lib/agents";
 
 interface Props {
-  copy: Copy["stage"];
+  copy: Copy["search"];
 }
 const { copy } = Astro.props;
 ---
 
-<div class="stage" data-stage data-labels={JSON.stringify(copy)}>
-  <div class="hero__text wrap">
+<section
+  class="search"
+  aria-labelledby="search-title"
+  data-search
+  data-labels={JSON.stringify(copy)}
+>
+  <div class="search__top wrap">
     <div>
-      <slot />
+      <h2 id="search-title">
+        <span class="search__off">{copy.off}</span>
+        <span class="search__on">{copy.on}</span>
+      </h2>
+      <p class="search__message" role="status" data-message>{copy.find}</p>
+      <button class="link-button" type="button" data-turn-on>
+        {copy.turnOn}
+      </button>
+      <button class="link-button" type="button" data-turn-off hidden>
+        {copy.turnOff}
+      </button>
     </div>
     <div class="floating">
-      <p data-invitation>
-        {copy.invitation}<br />
-        <button class="act" type="button" data-turn-on>{copy.turnOn}</button>
-      </p>
       <div class="companion" data-companion data-title={copy.companion} hidden>
       </div>
       <noscript>
@@ -33,25 +44,14 @@ const { copy } = Astro.props;
     </div>
   </div>
 
-  <div class="stage__bar wrap">
-    <p role="status" data-message>{copy.find}</p>
-    <span class="stage__clock" aria-hidden="true" data-clock></span>
-    <button class="link-button" type="button" data-turn-off hidden>
-      {copy.turnOff}
-    </button>
-    <button class="link-button" type="button" data-pause hidden>
-      {copy.pause}
-    </button>
-  </div>
-
   <div class="terminals" role="group" aria-label={copy.label}>
     {
       AGENTS.map(({ id, agent, jobs, question }) => (
         <article class="terminal" data-terminal={id}>
-          <h2>
+          <h3>
             <button type="button">{id}</button>
             <span>{agent}</span>
-          </h2>
+          </h3>
           <div class="terminal__lines" lang="en" data-lines>
             {jobs.map(({ tool, detail, result }) => (
               <>
@@ -59,7 +59,7 @@ const { copy } = Astro.props;
                 <p class="result">{result}</p>
               </>
             ))}
-            {id === OPENING_QUESTION && (
+            {id === FIRST_SEARCH && (
               <div class="question" data-question>
                 <p>Run this command?</p>
                 <p class="question__command">{question.command}</p>
@@ -78,8 +78,13 @@ const { copy } = Astro.props;
       ))
     }
   </div>
-</div>
-<p class="small wrap stage__note">{copy.note}</p>
+  <div class="search__foot wrap">
+    <p class="small">{copy.note}</p>
+    <button class="link-button" type="button" data-pause hidden>
+      {copy.pause}
+    </button>
+  </div>
+</section>
 
 <template id="question-template">
   <div class="question" data-question>
@@ -93,5 +98,5 @@ const { copy } = Astro.props;
 </template>
 
 <script>
-  import "../scripts/hero";
+  import "../scripts/search";
 </script>

@@ -98,9 +98,9 @@ export const AGENTS: readonly Agent[] = [
   },
 ];
 
-/** Who waits when the page opens, and for how long already. */
-export const OPENING_QUESTION = "checkout-api";
-export const OPENING_WAIT_MS = 252_000;
+/** Who has to be found first among the terminals, and waits for how long. */
+export const FIRST_SEARCH = "billing-worker";
+export const FIRST_WAIT_MS = 252_000;
 
 /** Reports what one agent does, the way its hooks would. */
 export class AgentHooks {
