@@ -1,0 +1,114 @@
+---
+import { links, type Copy } from "../content";
+import { traceStatuses } from "../lib/evidence";
+import LampWall from "./LampWall.astro";
+
+interface Props {
+  copy: Copy;
+}
+const { copy } = Astro.props;
+const { parallel } = copy;
+const { demo } = parallel;
+
+/** Where on the time line each event of the example happens, in percent. */
+const AT = [0, 17, 34, 55, 94];
+const STOP = 68;
+
+const { lastEvent, crewlight } = traceStatuses();
+const status = (name: string) =>
+  demo.statuses[name as keyof typeof demo.statuses];
+const frames = AT.map((at, index) => ({
+  at,
+  event: demo.events[index]!,
+  lastEvent: status(lastEvent[index]!),
+  crewlight: status(crewlight[index]!),
+  // While the question is open, any other status is wrong.
+  wrong: lastEvent[index] !== crewlight[index],
+  asking: index === 2 || index === 3,
+  read: index < 3 ? demo.open : demo.closed,
+  bash: [demo.queued, demo.open, demo.suspect, demo.suspect, demo.closed][
+    index
+  ]!,
+}));
+const shown = frames.findLast(({ at }) => at <= STOP)!;
+const data = JSON.stringify({
+  frames,
+  stop: STOP,
+  labels: { play: demo.play, allow: demo.allow, again: demo.again },
+});
+---
+
+<section id="parallel" class="section" aria-labelledby="parallel-title">
+  <div class="wrap intro">
+    <h2 id="parallel-title">{parallel.title}</h2>
+    <p>{parallel.lead}</p>
+  </div>
+
+  <div class="run" data-parallel data-frames={data} data-wrong data-asking>
+    <div class="run__tools" aria-hidden="true">
+      <div class="run__bar run__bar--read">
+        <i data-name="Read"></i><i data-done data-name="Read"></i>
+      </div>
+      <div class="run__bar run__bar--bash">
+        <i data-name="Bash"></i>
+        <i data-done data-name="Bash"><b>{demo.asking}</b></i>
+      </div>
+    </div>
+    <div class="run__view run__view--last">
+      <p class="wrap">
+        <span>{demo.lastEvent}</span>
+        <strong data-last-event>{shown.lastEvent}</strong>
+        <span class="run__wrong">{demo.wrong}</span>
+      </p>
+      <div class="run__bar" aria-hidden="true">
+        <i></i><i data-done><b></b><s></s></i>
+      </div>
+    </div>
+    <div class="run__view run__view--crewlight">
+      <p class="wrap">
+        <span>{demo.crewlight}</span>
+        <strong data-crewlight>{shown.crewlight}</strong>
+        <span class="run__ledger">
+          {demo.ledger}
+          <span>Read <b data-read>{shown.read}</b></span>
+          <span>Bash <b data-bash>{shown.bash}</b></span>
+        </span>
+      </p>
+      <div class="run__bar" aria-hidden="true">
+        <i></i><i data-done><b></b></i>
+      </div>
+    </div>
+    <input
+      class="run__drag"
+      type="range"
+      min="0"
+      max="100"
+      value={STOP}
+      step="any"
+      aria-label={demo.label}
+      aria-valuetext={shown.event}
+      data-time
+    />
+  </div>
+
+  <div class="wrap">
+    <div class="run__foot">
+      <button class="button" type="button" data-play hidden>{demo.allow}</button
+      >
+      <p role="status" data-event>{shown.event}</p>
+    </div>
+    <div class="intro mechanism">
+      <p>{parallel.mechanism}</p>
+      <p class="link-row">
+        <a href={links.concurrencyDecision}>{parallel.decision}</a>
+        <a href={links.concurrencyTest}>{parallel.test}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<LampWall copy={copy.wall} />
+
+<script>
+  import "../scripts/parallel";
+</script>

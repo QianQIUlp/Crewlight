@@ -1,0 +1,12 @@
+---
+import "@companion/styles.css";
+import "../../styles/play-companion.css";
+import page from "@companion/index.html?raw";
+import AppPage from "../../components/AppPage.astro";
+---
+
+<AppPage html={page}>
+  <script>
+    import "../../scripts/play-companion";
+  </script>
+</AppPage>

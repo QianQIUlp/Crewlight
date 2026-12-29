@@ -74,7 +74,7 @@ export interface DesktopPreferencesStore {
 export const DEFAULT_DESKTOP_PREFERENCES: DesktopPreferences = {
   version: DESKTOP_PREFERENCES_VERSION,
   theme: "system",
-  accent: "teal",
+  accent: "amber",
   density: "comfortable",
   locale: "system",
   lastSection: "home",

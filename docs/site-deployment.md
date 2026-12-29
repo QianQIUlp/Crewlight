@@ -23,6 +23,11 @@ The production output is written to `apps/site/dist`. The repository CI runs
 the two site commands in a dedicated Node 22.16 job, separately from the
 cross-platform Crewlight product validation and release jobs.
 
+The build stops if the Chinese page uses a character that its bundled font
+lacks. Run `python3 apps/site/scripts/subset-fonts.py` after changing the Chinese
+text; the script names what it needs. The build also stops if the simulation on
+the page ever shows Crewlight hiding a waiting prompt.
+
 ## Cloudflare Pages build configuration
 
 Connect the `QianQIUlp/Crewlight` GitHub repository and use these values:
@@ -88,14 +93,19 @@ In **Settings → Build → Build watch paths**, use these include paths:
 
 ```text
 apps/site/*
+packages/adapters/*
+packages/companion/*
+packages/core/*
+packages/daemon/*
 pnpm-lock.yaml
 pnpm-workspace.yaml
 package.json
 ```
 
-Leave excludes empty. These paths avoid rebuilding the website for unrelated
-desktop-only changes while still rebuilding it when workspace installation
-metadata changes.
+Leave excludes empty. The page runs Crewlight's own hook adapters, status logic,
+desktop window and companion, all compiled from source, so it has to be rebuilt
+when they change. These paths still avoid a rebuild for unrelated changes, such
+as documentation ones.
 
 ## Custom domain
 
@@ -122,8 +132,10 @@ Verify:
 - `/` returns the English page.
 - `/zh/` returns the Chinese page and both language links switch correctly.
 - GitHub, documentation, release, and license links open the intended pages.
-- `/og.png`, `/sitemap.xml`, `/robots.txt`, and `/favicon.svg` are reachable.
+- `/og.png`, `/og-zh.png`, `/sitemap.xml`, `/robots.txt`, and `/favicon.svg` are reachable.
 - Response headers include the policies defined in `apps/site/public/_headers`.
+- The desktop window and the companion inside the page load and react to clicks.
+  They are the pages under `/play/`, which only this site may frame.
 - Fingerprinted `/_astro/*` assets use immutable caching.
 - An unknown path returns the custom `404.html` response with HTTP 404 rather
   than falling back to the home page.

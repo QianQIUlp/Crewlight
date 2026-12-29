@@ -1,0 +1,35 @@
+---
+import { links, type Copy } from "../content";
+
+interface Props {
+  copy: Copy["decisions"];
+}
+const { copy } = Astro.props;
+---
+
+<section class="section" aria-labelledby="decisions-title">
+  <div class="wrap">
+    <h2 id="decisions-title">{copy.title}</h2>
+    <dl class="ideas">
+      {
+        copy.rows.map(({ option, reason }) => (
+          <div data-idea>
+            <dt>
+              <span>{option}</span>
+            </dt>
+            <dd>{reason}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p>{copy.outro}</p>
+    <p class="link-row">
+      <a href={links.architecture}>{copy.links.architecture}</a>
+      <a href={links.ci}>{copy.links.ci}</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import "../scripts/decisions";
+</script>

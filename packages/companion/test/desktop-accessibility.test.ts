@@ -43,7 +43,6 @@ describe("desktop accessibility regressions", () => {
     );
     expect(desktopHtml).not.toContain("style=");
     expect(css).toContain("[hidden]");
-    expect(css).toContain("#lg-svg-defs");
   });
 
   it("offers grouped single-panel navigation", async () => {
@@ -59,21 +58,67 @@ describe("desktop accessibility regressions", () => {
     );
   });
 
-  it("keeps recurring attention motion inside the no-preference query", async () => {
-    const css = await readFile(join(sourceDirectory, "desktop.css"), "utf8");
-    const noPreference = css.indexOf("prefers-reduced-motion: no-preference");
-    const attentionAnimation = css.indexOf("animation: pulse-border-desktop");
-    expect(noPreference).toBeGreaterThanOrEqual(0);
-    expect(attentionAnimation).toBeGreaterThan(noPreference);
+  it("keeps every transition inside the no-preference query", async () => {
+    for (const file of ["desktop.css", "styles.css"]) {
+      const css = await readFile(join(sourceDirectory, file), "utf8");
+      const noPreference = css.indexOf("prefers-reduced-motion: no-preference");
+      expect(noPreference).toBeGreaterThanOrEqual(0);
+      expect(css.slice(0, noPreference)).not.toMatch(/transition:|animation:/u);
+    }
   });
 
-  it("uses a theme-aware sidebar surface without a clipped glass layer", async () => {
+  it("lights the lamp color only for a session that needs the user", async () => {
+    const [desktop, companion] = await Promise.all(
+      ["desktop.css", "styles.css"].map((file) =>
+        readFile(join(sourceDirectory, file), "utf8"),
+      ),
+    );
+    const litSelectors = (css: string) =>
+      [
+        ...css
+          .replace(/\/\*[\s\S]*?\*\//gu, "")
+          .matchAll(
+            /([^{}]+)\{[^{}]*background: [^;]*var\(--(?:lamp|glow)\)/gu,
+          ),
+      ].map(([, selector]) => selector!.trim());
+    expect(litSelectors(desktop!)).toEqual([
+      ".nav-badge",
+      '.lamp-band[data-lit="true"]',
+      '.session-card[data-tone="attention"]',
+    ]);
+    expect(litSelectors(companion!)).toEqual([
+      'body[data-state="needs-you"] :is(.titlebar, .compact-overview)',
+      'body:not(.expanded)[data-state="needs-you"] .surface',
+      ".tone-action",
+    ]);
+  });
+
+  it("uses a theme-aware sidebar surface without a glass filter", async () => {
     const css = await readFile(join(sourceDirectory, "desktop.css"), "utf8");
     expect(css).toContain("--sidebar-surface:");
     expect(css).toContain("background: var(--sidebar-surface)");
-    expect(css).toMatch(
-      /\.sidebar::before,\s*\.sidebar::after\s*\{\s*display: none;/,
-    );
+    expect(css).not.toContain("filter:");
+  });
+
+  it("loads its typeface from the package and nowhere else", async () => {
+    for (const [page, sheet] of [
+      ["desktop.html", "desktop.css"],
+      ["index.html", "styles.css"],
+    ] as const) {
+      const html = await readFile(join(sourceDirectory, page), "utf8");
+      const css = await readFile(join(sourceDirectory, sheet), "utf8");
+      expect(html).toContain("font-src 'self'");
+      const files = [...css.matchAll(/url\("([^"]+)"\)/gu)].map(
+        ([, file]) => file!,
+      );
+      expect(files.length).toBeGreaterThan(0);
+      for (const file of files) {
+        expect(file).toMatch(/^\.\/fonts\//u);
+        await expect(
+          readFile(join(sourceDirectory, "..", "assets", file)),
+        ).resolves.toBeInstanceOf(Buffer);
+      }
+    }
   });
 
   it("uses native disclosure buttons and preserves their state across polls", async () => {

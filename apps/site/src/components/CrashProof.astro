@@ -1,0 +1,101 @@
+---
+import { links, type Copy } from "../content";
+import { AGENTS } from "../lib/agents";
+
+interface Props {
+  copy: Copy["crash"];
+}
+const { copy } = Astro.props;
+const { demo } = copy;
+const agents = ["web-client", "checkout-api", "billing-worker"].map(
+  (id) => AGENTS.find((agent) => agent.id === id)!,
+);
+---
+
+<section
+  id="crash"
+  class="section crash"
+  aria-labelledby="crash-title"
+  data-crash
+  data-labels={JSON.stringify(demo)}
+>
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="crash-title">{copy.title}</h2>
+      <p>{copy.lead}</p>
+    </div>
+
+    <p class="crash__command">
+      <button type="button" lang="en" aria-label={demo.kill} data-kill disabled
+        >pkill -9 -f crewlight</button
+      >
+    </p>
+    <p class="crash__message" role="status" data-message>{demo.up}</p>
+
+    <div class="scene" data-scene>
+      <div class="scene__agents" lang="en">
+        {
+          agents.map(({ id, agent }) => (
+            <p data-agent={id}>
+              <b>{id}</b> {agent}
+              <code data-sent />
+            </p>
+          ))
+        }
+      </div>
+      <div
+        class="companion"
+        data-companion
+        data-expanded
+        data-title={demo.companion}
+      >
+      </div>
+      <div class="scene__disk" lang="en" aria-hidden="true">
+        <pre data-saved><b>sessions-3768.json</b>
+<span data-saved-list /></pre>
+        <pre data-spool><b>spool-3768/</b>
+<span data-spool-list /></pre>
+      </div>
+    </div>
+    <button class="link-button" type="button" data-pause hidden>
+      {demo.pause}
+    </button>
+
+    <ul class="columns">
+      {copy.facts.map((fact) => <li>{fact}</li>)}
+    </ul>
+
+    <details class="fold">
+      <summary>{copy.transcriptTitle}</summary>
+      <ol class="replay">
+        {
+          copy.steps.map(({ title, lines }) => (
+            <li>
+              <p>{title}</p>
+              <div class="replay__screen" lang="en">
+                {lines.map(({ text, prompt, lamp }) => (
+                  <p
+                    class:list={[
+                      "line",
+                      { "line--typed": prompt, "line--lamp": lamp },
+                    ]}
+                    set:text={text}
+                  />
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="small">{copy.transcriptNote}</p>
+    </details>
+    <p class="link-row">
+      <a href={links.recoveryDecision}>{copy.decision}</a>
+      <a href={links.recoveryTest}>{copy.test}</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import "../scripts/crash";
+</script>

@@ -1,0 +1,102 @@
+---
+import companionPicture from "../assets/screens/companion.webp";
+import type { Copy } from "../content";
+import { AGENTS, FIRST_SEARCH } from "../lib/agents";
+
+interface Props {
+  copy: Copy["search"];
+}
+const { copy } = Astro.props;
+---
+
+<section
+  class="search"
+  aria-labelledby="search-title"
+  data-search
+  data-labels={JSON.stringify(copy)}
+>
+  <div class="search__top wrap">
+    <div>
+      <h2 id="search-title">
+        <span class="search__off">{copy.off}</span>
+        <span class="search__on">{copy.on}</span>
+      </h2>
+      <p class="search__message" role="status" data-message>{copy.find}</p>
+      <button class="link-button" type="button" data-turn-on>
+        {copy.turnOn}
+      </button>
+      <button class="link-button" type="button" data-turn-off hidden>
+        {copy.turnOff}
+      </button>
+    </div>
+    <div class="floating">
+      <div class="companion" data-companion data-title={copy.companion} hidden>
+      </div>
+      <noscript>
+        <img
+          class="companion"
+          src={companionPicture.src}
+          width={companionPicture.width}
+          height={companionPicture.height}
+          alt={copy.companion}
+        />
+      </noscript>
+    </div>
+  </div>
+
+  <div class="terminals" role="group" aria-label={copy.label}>
+    {
+      AGENTS.map(({ id, agent, jobs, question }) => (
+        <article class="terminal" data-terminal={id}>
+          <h3>
+            <button type="button">{id}</button>
+            <span>{agent}</span>
+          </h3>
+          <div class="terminal__lines" lang="en" data-lines>
+            {jobs.map(({ tool, detail, result }) => (
+              <>
+                <p class="job">{`${tool} ${detail}`}</p>
+                <p class="result">{result}</p>
+              </>
+            ))}
+            {id === FIRST_SEARCH && (
+              <div class="question" data-question>
+                <p>Run this command?</p>
+                <p class="question__command">{question.command}</p>
+                <p>
+                  <button type="button" data-answer="yes">
+                    1. Yes
+                  </button>
+                  <button type="button" data-answer="no">
+                    2. No
+                  </button>
+                </p>
+              </div>
+            )}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+  <div class="search__foot wrap">
+    <p class="small">{copy.note}</p>
+    <button class="link-button" type="button" data-pause hidden>
+      {copy.pause}
+    </button>
+  </div>
+</section>
+
+<template id="question-template">
+  <div class="question" data-question>
+    <p>Run this command?</p>
+    <p class="question__command" data-command></p>
+    <p>
+      <button type="button" data-answer="yes">1. Yes</button>
+      <button type="button" data-answer="no">2. No</button>
+    </p>
+  </div>
+</template>
+
+<script>
+  import "../scripts/search";
+</script>

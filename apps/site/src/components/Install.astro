@@ -1,0 +1,102 @@
+---
+import { links, pieces, type Copy } from "../content";
+import CodeBlock from "./CodeBlock.astro";
+
+interface Props {
+  copy: Copy;
+}
+const { fit, install: copy } = Astro.props.copy;
+const { source, windows } = copy;
+const labels = { copy: copy.copy, copied: copy.copied };
+const agents = [
+  { value: "claude", ...source.claude, href: links.setupClaude },
+  { value: "codex", ...source.codex, href: links.setupCodex },
+  { value: "other", ...source.other, href: links.integrations },
+];
+const choices: Record<string, (keyof typeof fit.answers)[]> = {
+  count: ["many", "one"],
+  agent: ["claude", "codex", "other"],
+  system: ["windows", "mac", "linux"],
+};
+---
+
+<section
+  id="install"
+  class="section install"
+  aria-labelledby="install-title"
+  data-choices
+>
+  <div class="wrap">
+    <h2 id="install-title">{copy.title}</h2>
+    <p class="install__me">
+      {
+        pieces(fit.sentence).map(({ text, word, name, mark }) => (
+          <>
+            {text}
+            {name && (
+              <span class="keep">
+                {word}
+                <select
+                  name={name}
+                  aria-label={fit.questions[name as keyof typeof fit.questions]}
+                >
+                  {choices[name]!.map((value) => (
+                    <option value={value}>{fit.answers[value]}</option>
+                  ))}
+                </select>
+                {mark}
+              </span>
+            )}
+          </>
+        ))
+      }
+    </p>
+    <div class="install__notes" role="status">
+      {fit.notes.map(({ when, text }) => <p data-for={when}>{text}</p>)}
+    </div>
+
+    <div class="install__route">
+      <p>{source.lead}</p>
+      <ol>
+        <li>
+          <p>{source.build}</p>
+          <CodeBlock code={source.buildCode} labels={labels} />
+        </li>
+        <li>
+          <p>{source.agent}</p>
+          {
+            agents.map(({ value, text, code, guide, href }) => (
+              <div data-for={value}>
+                <CodeBlock code={code} labels={labels} />
+                <p>
+                  {text} <a href={href}>{guide}</a>
+                </p>
+              </div>
+            ))
+          }
+        </li>
+        <li>
+          <p>{source.open}</p>
+          <CodeBlock code={source.openCode} labels={labels} />
+        </li>
+      </ol>
+    </div>
+
+    <div class="install__route" data-for="windows">
+      <h3>{windows.title}</h3>
+      <p>{windows.lead}</p>
+      <p>{windows.warning}</p>
+      <CodeBlock code={windows.code} labels={labels} />
+      <p><a href={links.release}>{windows.action}</a></p>
+    </div>
+
+    <details>
+      <summary>{copy.undoTitle}</summary>
+      <p>{copy.undo}</p>
+    </details>
+  </div>
+</section>
+
+<script>
+  import "../scripts/choices";
+</script>

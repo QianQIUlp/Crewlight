@@ -1,0 +1,92 @@
+---
+import { links, type Copy } from "../content";
+import { payloadLines } from "../lib/evidence";
+import { keep, SAMPLE_CONTENT } from "../lib/payload";
+
+interface Props {
+  copy: Copy["privacy"];
+}
+const { copy } = Astro.props;
+const lines = payloadLines();
+const input = "tool_input.";
+---
+
+<section
+  id="privacy"
+  class="privacy"
+  aria-labelledby="privacy-title"
+  data-privacy
+  data-labels={JSON.stringify(copy)}
+>
+  <div class="halves">
+    <div class="half">
+      <h2 id="privacy-title">{copy.title}</h2>
+    </div>
+    <div class="half">
+      <p>{copy.lead}</p>
+    </div>
+    <div class="half">
+      <h3>{copy.inputTitle}</h3>
+      <div class="sheet" lang="en" data-sheet>
+        <p>{"{"}</p>
+        {
+          lines.map(({ name, value, kept }) => (
+            <>
+              {name.startsWith(input) && (
+                <p class="sheet__1">"tool_input": {"{"}</p>
+              )}
+              <p class={name.startsWith(input) ? "sheet__2" : "sheet__1"}>
+                {`"${name.replace(input, "")}": `}
+                {kept ? (
+                  `"${value}"`
+                ) : (
+                  <>
+                    <s>{`"${value}"`}</s>
+                    <span class="visually-hidden">{copy.dropped}</span>
+                  </>
+                )}
+                ,
+              </p>
+            </>
+          ))
+        }
+        <div class="sheet__2">
+          <label for="secret"
+            >"content": <span lang={undefined}>// {copy.inputHint}</span></label
+          >
+          <div class="secret">
+            <div class="secret__ink" aria-hidden="true" data-ink>
+              {[...SAMPLE_CONTENT].map((letter) => <s>{letter}</s>)}
+            </div>
+            <textarea
+              id="secret"
+              rows="2"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              readonly
+              set:text={SAMPLE_CONTENT}
+            />
+          </div>
+        </div>
+        <p class="sheet__1">{"}"}</p>
+        <p>{"}"}</p>
+      </div>
+      <p class="small">{copy.inputNote}</p>
+    </div>
+    <div class="half half--kept" data-kept>
+      <h3>{copy.outputTitle}</h3>
+      <pre lang="en"><code data-output set:text={keep(SAMPLE_CONTENT)} /></pre>
+      <p class="privacy__verdict" role="status" data-verdict>{copy.start}</p>
+      <p><a href={links.payloadFilter}>{copy.filter}</a></p>
+    </div>
+  </div>
+
+  <ul class="columns columns--four wrap">
+    {copy.facts.map((fact) => <li>{fact}</li>)}
+  </ul>
+</section>
+
+<script>
+  import "../scripts/privacy";
+</script>

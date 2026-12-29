@@ -1,0 +1,21 @@
+---
+interface Props {
+  code: string;
+  labels: { copy: string; copied: string };
+}
+const { code, labels } = Astro.props;
+---
+
+<div class="code">
+  <pre tabindex="0"><code>{code}</code></pre>
+  <button
+    type="button"
+    data-copy={labels.copy}
+    data-copied={labels.copied}
+    hidden>{labels.copy}</button
+  >
+</div>
+
+<script>
+  import "../scripts/copy-code";
+</script>

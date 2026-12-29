@@ -1,0 +1,24 @@
+---
+import { links, type Copy } from "../content";
+import Mark from "./Mark.astro";
+
+interface Props {
+  copy: Copy;
+}
+const { copy } = Astro.props;
+---
+
+<header class="bar">
+  <div class="wrap bar__row">
+    <a class="brand" href="#top" aria-label={copy.home}>
+      <Mark />
+      <span>Crewlight</span>
+    </a>
+    <a href={links.repository}>GitHub</a>
+    <a
+      href={copy.switchLanguage.href}
+      hreflang={copy.switchLanguage.lang}
+      lang={copy.switchLanguage.lang}>{copy.switchLanguage.label}</a
+    >
+  </div>
+</header>

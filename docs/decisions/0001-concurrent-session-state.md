@@ -102,7 +102,8 @@ of that batch, or with the batch.
 
 `packages/core/test/concurrent-sessions.test.ts` interleaves a main agent and up
 to three background subagents at random and checks every step against the
-simulated truth. In a separate run of 2,000 such sessions, the previous logic
-hid an open prompt in 55.5% of the steps where one was open; this one in none.
+simulated truth. The website runs the same generator over 2,000 sessions with
+zero to three subagents (`apps/site/src/lib/simulation.ts`): the previous logic
+hides an open prompt in 59.7% of the steps where one is open, this one in none.
 The workload is synthetic: it compares the two models and does not estimate how
 often users were affected.

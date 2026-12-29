@@ -1,0 +1,29 @@
+---
+interface Props {
+  /** A page of the desktop app. */
+  html: string;
+}
+
+// The app's own markup. Its stylesheet and scripts are built with the site.
+const { html } = Astro.props;
+const title = /<title>(.*)<\/title>/.exec(html)![1];
+const body = /<body[^>]*>([\s\S]*)<\/body>/.exec(html)![1];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <slot />
+  </head>
+  <body
+    data-state="offline"
+    data-theme="light"
+    data-accent="amber"
+    data-density="comfortable"
+    set:html={body}
+  />
+</html>

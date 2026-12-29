@@ -1,5 +1,18 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "paths": {
+      "@crewlight/core": ["../../packages/core/src/index.ts"],
+      "@crewlight/adapter-*": ["../../packages/adapters/*/src/index.ts"],
+      "@crewlight/cli": ["../../packages/cli/src/index.ts"],
+      "@crewlight/daemon": ["../../packages/daemon/src/index.ts"],
+      "@crewlight/notifier": ["../../packages/notifier/src/index.ts"],
+      "@crewlight/shared": ["../../packages/shared/src/index.ts"],
+      "@core/*": ["../../packages/core/src/*"],
+      "@daemon/*": ["../../packages/daemon/src/*"],
+      "@companion/*": ["../../packages/companion/src/*"]
+    }
+  },
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"]
 }

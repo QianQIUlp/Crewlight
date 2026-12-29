@@ -1,0 +1,21 @@
+---
+import { pieces } from "../content";
+
+interface Props {
+  /** A text with {names} in it. */
+  text: string;
+  /** What the names stand for. A script finds each value by data-value. */
+  values: Record<string, string>;
+}
+const { text, values } = Astro.props;
+---
+
+{
+  pieces(text).map(({ text: plain, name, mark }) => (
+    <>
+      {plain}
+      {name && <b data-value={name}>{values[name]}</b>}
+      {mark}
+    </>
+  ))
+}
