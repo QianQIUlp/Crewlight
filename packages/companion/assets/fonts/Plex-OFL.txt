@@ -1,6 +1,8 @@
-Noto Sans Mono: Copyright 2015 Google LLC. All Rights Reserved.
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 
-The .woff2 file is a subset made with apps/site/scripts/subset-fonts.py.
+"Crewlight Sans" and "Crewlight Mono" are IBM Plex Sans and IBM Plex Mono, cut
+down to Latin characters and renamed as the license asks.
+
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

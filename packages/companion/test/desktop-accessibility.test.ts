@@ -85,13 +85,11 @@ describe("desktop accessibility regressions", () => {
       ".nav-badge",
       '.lamp-band[data-lit="true"]',
       '.session-card[data-tone="attention"]',
-      '.session-card[data-tone="attention"] .session-lamp',
     ]);
     expect(litSelectors(companion!)).toEqual([
       'body[data-state="needs-you"] :is(.titlebar, .compact-overview)',
       'body:not(.expanded)[data-state="needs-you"] .surface',
       ".tone-action",
-      ".tone-action .session-lamp",
     ]);
   });
 
