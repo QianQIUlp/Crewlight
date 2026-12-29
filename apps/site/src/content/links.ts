@@ -17,5 +17,4 @@ export const links = {
   payloadFilter: file("packages/adapters/claude-code/src/map-claude-event.ts"),
   setupClaude: file("docs/setup-claude-code.md"),
   setupCodex: file("docs/setup-codex-hooks.md"),
-  typeface: "https://b612-font.com/",
 } as const;

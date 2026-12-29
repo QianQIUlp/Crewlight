@@ -7,16 +7,12 @@ interface Props {
 }
 const { footer, switchLanguage } = Astro.props.copy;
 const [beforeAuthor, afterAuthor] = footer.author.split("{author}");
-const [beforeType, afterType] = footer.typeface.split("{typeface}");
 ---
 
 <footer class="foot">
   <div class="wrap foot__row">
     <Mark />
-    <div>
-      <p>{beforeAuthor}<a href={links.author}>QianQIUlp</a>{afterAuthor}</p>
-      <p>{beforeType}<a href={links.typeface}>B612</a>{afterType}</p>
-    </div>
+    <p>{beforeAuthor}<a href={links.author}>QianQIUlp</a>{afterAuthor}</p>
     <p class="link-row">
       <a href={links.repository}>{footer.links.source}</a>
       <a href={links.issues}>{footer.links.issues}</a>

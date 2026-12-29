@@ -17,10 +17,6 @@ const { copy } = Astro.props;
     <nav class="bar__nav" aria-label={copy.nav.label}>
       {copy.nav.items.map(({ label, href }) => <a href={href}>{label}</a>)}
     </nav>
-    <a class="bar__lamp" href="#board">
-      <span class="lamp" aria-hidden="true"></span>
-      <span data-lamp-text>{copy.lamp.on}</span>
-    </a>
     <a class="bar__github" href={links.repository}>GitHub</a>
     <a
       href={copy.switchLanguage.href}

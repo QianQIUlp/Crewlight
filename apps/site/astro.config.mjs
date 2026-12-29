@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 
 const site = process.env.SITE_URL ?? "https://crewlight.qiu.works";
-const core = fileURLToPath(new URL("../../packages/core/src", import.meta.url));
+const packages = fileURLToPath(new URL("../../packages", import.meta.url));
 
 export default defineConfig({
   output: "static",
@@ -17,8 +17,23 @@ export default defineConfig({
     resolve: {
       // The page runs Crewlight's own source, which needs no prior build.
       alias: [
-        { find: /^@crewlight\/core$/, replacement: `${core}/index.ts` },
-        { find: /^@core\//, replacement: `${core}/` },
+        {
+          find: /^@crewlight\/core$/,
+          replacement: `${packages}/core/src/index.ts`,
+        },
+        {
+          find: /^@crewlight\/adapter-(claude-code|codex)$/,
+          replacement: `${packages}/adapters/$1/src/index.ts`,
+        },
+        {
+          find: /^@(core|daemon|companion)\//,
+          replacement: `${packages}/$1/src/`,
+        },
+        // Where the desktop app's stylesheets expect their fonts.
+        {
+          find: /^\.\/fonts\//,
+          replacement: `${packages}/companion/assets/fonts/`,
+        },
       ],
     },
   },

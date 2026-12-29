@@ -2,36 +2,37 @@
 import { links, type Copy } from "../content";
 
 interface Props {
-  copy: Copy;
+  copy: Copy["decisions"];
 }
-const { decisions } = Astro.props.copy;
+const { copy } = Astro.props;
+const half = Math.ceil(copy.rows.length / 2);
 ---
 
-<section class="section wrap" id="decisions" aria-labelledby="decisions-title">
-  <h2 id="decisions-title">{decisions.title}</h2>
-  <table class="dropped">
-    <thead>
-      <tr>
-        <th scope="col">{decisions.option}</th>
-        <th scope="col">{decisions.reason}</th>
-      </tr>
-    </thead>
-    <tbody>
+<section class="section section--tint" aria-labelledby="decisions-title">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="decisions-title">{copy.title}</h2>
+      <div>
+        <p>{copy.outro}</p>
+        <p class="link-row">
+          <a href={links.architecture}>{copy.links.architecture}</a>
+          <a href={links.ci}>{copy.links.ci}</a>
+        </p>
+      </div>
+    </div>
+    <div class="ideas">
       {
-        decisions.rows.map(({ option, reason }) => (
-          <tr>
-            <th scope="row">{option}</th>
-            <td>{reason}</td>
-          </tr>
+        [copy.rows.slice(0, half), copy.rows.slice(half)].map((rows) => (
+          <div>
+            {rows.map(({ option, reason }) => (
+              <details class="idea" open={option === copy.rows[0]!.option}>
+                <summary>{option}</summary>
+                <p>{reason}</p>
+              </details>
+            ))}
+          </div>
         ))
       }
-    </tbody>
-  </table>
-  <div class="mechanism">
-    <p>{decisions.outro}</p>
-    <p class="link-row">
-      <a href={links.architecture}>{decisions.links.architecture}</a>
-      <a href={links.ci}>{decisions.links.ci}</a>
-    </p>
+    </div>
   </div>
 </section>

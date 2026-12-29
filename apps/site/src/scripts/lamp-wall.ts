@@ -1,13 +1,15 @@
 import {
   playSession,
+  replaySession,
   SESSION_COUNT,
   type SessionOutcome,
 } from "../lib/simulation";
+import { calm } from "./motion";
 
 const COLUMNS = 50;
 const ROWS = SESSION_COUNT / COLUMNS;
 const FRAME_BUDGET_MS = 8;
-const COLORS = { pending: "#1e2221", off: "#454d4a", on: "#ffb000" };
+const COLORS = { pending: "#24433a", off: "#476a5e", on: "#f2b65c" };
 
 type Missed = (outcome: SessionOutcome) => boolean;
 
@@ -32,14 +34,19 @@ function start(wall: HTMLElement): void {
     };
   });
   const number = new Intl.NumberFormat("en");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const xray = wall.querySelector<HTMLElement>("[data-xray]")!;
   let outcomes: SessionOutcome[] = [];
   let run = 0;
+  let firstSeed = 1;
+  let chosen: number | undefined;
 
   function paint(from: number): void {
     for (const { canvas, missed } of sides) {
       const context = canvas.getContext("2d")!;
       const cell = canvas.width / COLUMNS;
+      if (from === 0) {
+        context.clearRect(0, 0, canvas.width, canvas.height);
+      }
       for (let index = from; index < SESSION_COUNT; index += 1) {
         const outcome = outcomes[index];
         context.fillStyle = !outcome
@@ -56,6 +63,19 @@ function start(wall: HTMLElement): void {
           2 * Math.PI,
         );
         context.fill();
+        if (index === chosen) {
+          context.lineWidth = cell * 0.14;
+          context.strokeStyle = "#ffffff";
+          context.beginPath();
+          context.arc(
+            ((index % COLUMNS) + 0.5) * cell,
+            (Math.floor(index / COLUMNS) + 0.5) * cell,
+            cell * 0.43,
+            0,
+            2 * Math.PI,
+          );
+          context.stroke();
+        }
         if (!outcome && from > 0) {
           // Lamps behind the current one have not changed.
           break;
@@ -83,7 +103,43 @@ function start(wall: HTMLElement): void {
     }
   }
 
-  function play(firstSeed: number): void {
+  /** Shows one session step by step: what was true, and what each list said. */
+  function open(index: number): void {
+    if (index >= outcomes.length) {
+      return;
+    }
+    chosen = index;
+    paint(0);
+    const moments = [...replaySession(firstSeed + index)];
+    const { missedByLastEvent, moments: open } = outcomes[index]!;
+    xray.querySelector("[data-xray-title]")!.textContent = (
+      open === 0
+        ? xray.dataset.none!
+        : missedByLastEvent > 0
+          ? xray.dataset.lost!
+          : xray.dataset.kept!
+    )
+      .replace("{n}", number.format(index + 1))
+      .replace("{open}", String(open))
+      .replace("{missed}", String(missedByLastEvent));
+    for (const key of ["waiting", "lastEvent", "crewlight"] as const) {
+      xray.querySelector(`[data-row="${key}"]`)!.replaceChildren(
+        ...moments.map((moment, step) => {
+          const cell = document.createElement("i");
+          cell.toggleAttribute("data-on", moment[key]);
+          cell.toggleAttribute("data-missed", moment.waiting && !moment[key]);
+          cell.style.animationDelay = `${step * 12}ms`;
+          return cell;
+        }),
+      );
+    }
+    xray.toggleAttribute("data-empty", false);
+  }
+
+  function play(seed: number): void {
+    firstSeed = seed;
+    chosen = undefined;
+    xray.toggleAttribute("data-empty", true);
     run += 1;
     const current = run;
     outcomes = [];
@@ -96,7 +152,7 @@ function start(wall: HTMLElement): void {
         return;
       }
       const from = outcomes.length;
-      const deadline = performance.now() + (still ? Infinity : FRAME_BUDGET_MS);
+      const deadline = performance.now() + (calm ? Infinity : FRAME_BUDGET_MS);
       while (outcomes.length < SESSION_COUNT && performance.now() < deadline) {
         outcomes.push(playSession(firstSeed + outcomes.length));
       }
@@ -107,6 +163,7 @@ function start(wall: HTMLElement): void {
       } else {
         button.disabled = false;
         button.textContent = again!;
+        open(outcomes.findIndex(({ missedByLastEvent }) => missedByLastEvent));
       }
     };
     requestAnimationFrame(step);
@@ -115,6 +172,19 @@ function start(wall: HTMLElement): void {
   button.addEventListener("click", () =>
     play(1 + Math.floor(Math.random() * 1_000_000_000)),
   );
+  for (const { canvas } of sides) {
+    canvas.addEventListener("click", ({ offsetX, offsetY }) => {
+      const cell = canvas.clientWidth / COLUMNS;
+      open(Math.floor(offsetY / cell) * COLUMNS + Math.floor(offsetX / cell));
+    });
+  }
+  xray.querySelector("[data-next]")!.addEventListener("click", () => {
+    const from = (chosen ?? 0) + 1;
+    const later = outcomes.findIndex(
+      ({ missedByLastEvent }, index) => index >= from && missedByLastEvent,
+    );
+    open(Math.max(0, later));
+  });
   new ResizeObserver(resize).observe(wall);
   resize();
   new IntersectionObserver(

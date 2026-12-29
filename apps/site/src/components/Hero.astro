@@ -1,104 +1,48 @@
 ---
-import { fill, links, type Copy } from "../content";
-import { describeRow } from "../lib/board-view";
-import { Scenario } from "../lib/scenario";
+import { links, type Copy } from "../content";
+import Stage from "./Stage.astro";
 
 interface Props {
   copy: Copy;
 }
 const { copy } = Astro.props;
-const { hero, board, terminal } = copy;
-
-// The first frame. The browser continues from the same state.
-const now = Date.now();
-const scenario = new Scenario(now);
-const strips = scenario
-  .rows(now)
-  .map((row) => describeRow(row, board.states, now));
-const waiting = scenario.waiting!;
-const { agent, command } = Scenario.sample(waiting);
-const labels = JSON.stringify({
-  states: board.states,
-  pause: board.pause,
-  resume: board.resume,
-  terminal,
-  lamp: copy.lamp,
-});
+const { hero } = copy;
+// Chinese puts no space between sentences.
+const gap = copy.lang === "en" ? " " : "";
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero__grid">
-    <div class="hero__text">
-      <h1 id="hero-title">
-        <span class="hero__on">
-          {hero.titleOn.map((line) => <span>{line} </span>)}
-        </span>
-        <span class="hero__off">
-          {hero.titleOff.map((line) => <span>{line} </span>)}
-        </span>
-      </h1>
-      <p class="hero__lead">{hero.lead}</p>
+<section class="hero wrap" aria-labelledby="hero-title">
+  <h1 id="hero-title">
+    <span class="hero__on">
+      {
+        hero.titleOn.map((line) => (
+          <>
+            <span>{line}</span>
+            {gap}
+          </>
+        ))
+      }
+    </span>
+    <span class="hero__off">
+      {
+        hero.titleOff.map((line) => (
+          <>
+            <span>{line}</span>
+            {gap}
+          </>
+        ))
+      }
+    </span>
+  </h1>
+  <div class="hero__text">
+    <p class="hero__lead">{hero.lead}</p>
+    <div class="hero__start">
       <p class="actions">
         <a class="button button--solid" href="#install">{hero.install}</a>
         <a class="button" href={links.repository}>{hero.source}</a>
       </p>
-      <p class="hero__facts">{hero.facts}</p>
-    </div>
-
-    <div class="board" id="board" data-board data-labels={labels}>
-      <div class="board__head">
-        <h2>{board.title}</h2>
-        <button class="link-button" type="button" data-toggle hidden>
-          {board.pause}
-        </button>
-      </div>
-      <ol class="strips" data-strips>
-        {
-          strips.map(({ id, agent, lamp, state, wait }) => (
-            <li class="strip" data-id={id} data-lamp={lamp ? "" : undefined}>
-              <span class="lamp" aria-hidden="true" />
-              <span class="strip__name">
-                <b>{id}</b>
-                <span>{agent}</span>
-              </span>
-              <span class="strip__state">
-                <span data-state>{state}</span>
-                <span class="strip__wait" data-wait>
-                  {wait}
-                </span>
-              </span>
-            </li>
-          ))
-        }
-      </ol>
-
-      <div class="shell">
-        <p class="shell__title" data-terminal-title>
-          {fill(terminal.title, { id: waiting })}
-        </p>
-        <div class="shell__body">
-          <div class="ask" data-prompt>
-            <p>
-              <span data-question>{fill(terminal.question, { agent })}</span>
-              <code data-command>{command}</code>
-            </p>
-            <p class="ask__answers">
-              <button type="button" data-allow>{terminal.allow}</button>
-              <button type="button" data-deny>{terminal.deny}</button>
-            </p>
-          </div>
-          <p data-reply hidden></p>
-        </div>
-      </div>
-      <div class="board__note">
-        <p>{terminal.note}</p>
-        <p>{board.note}</p>
-      </div>
-      <p class="visually-hidden" role="status" data-status></p>
+      <p class="small">{hero.facts}</p>
     </div>
   </div>
+  <Stage copy={copy.stage} />
 </section>
-
-<script>
-  import "../scripts/board";
-</script>

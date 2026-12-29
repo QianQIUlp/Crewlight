@@ -1,45 +1,105 @@
 ---
-import { links, type Copy } from "../content";
+import { fill, links, type Copy } from "../content";
+import { AGENTS } from "../lib/agents";
 
 interface Props {
-  copy: Copy;
+  copy: Copy["crash"];
 }
-const { crash } = Astro.props.copy;
+const { copy } = Astro.props;
+const { demo } = copy;
+const agents = ["web-client", "checkout-api", "billing-worker"].map(
+  (id) => AGENTS.find((agent) => agent.id === id)!,
+);
 ---
 
-<section class="section wrap" id="crash" aria-labelledby="crash-title">
-  <div class="intro">
-    <h2 id="crash-title">{crash.title}</h2>
-    <p>{crash.lead}</p>
-  </div>
+<section id="crash" class="section section--tint" aria-labelledby="crash-title">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="crash-title">{copy.title}</h2>
+      <p>{copy.lead}</p>
+    </div>
 
-  <ol class="replay">
-    {
-      crash.steps.map(({ title, lines }) => (
-        <li>
-          <h3>{title}</h3>
-          <div class="replay__screen">
-            {lines.map(({ text, prompt, lamp }) => (
-              <p
-                class:list={[
-                  "line",
-                  { "line--typed": prompt, "line--lamp": lamp },
-                ]}
-                set:text={text}
-              />
-            ))}
-          </div>
-        </li>
-      ))
-    }
-  </ol>
-  <p class="small">{crash.transcriptNote}</p>
+    <div class="crash" data-crash data-labels={JSON.stringify(demo)}>
+      <div class="crash__controls">
+        <button class="button button--solid" type="button" data-kill disabled>
+          {demo.kill}
+        </button>
+        <p role="status" data-message>{demo.up}</p>
+        <button class="link-button" type="button" data-pause hidden>
+          {demo.pause}
+        </button>
+      </div>
+      <div class="crash__agents">
+        <h3>{demo.agents}</h3>
+        {
+          agents.map(({ id, agent }) => (
+            <p class="sender" data-agent={id}>
+              <b>{id}</b>
+              <span>{agent}</span>
+              <code data-sent />
+            </p>
+          ))
+        }
+      </div>
+      <div class="crash__app">
+        <h3>{demo.app}</h3>
+        <div
+          class="companion"
+          data-companion
+          data-expanded
+          data-title={demo.companion}
+        >
+        </div>
+      </div>
+      <div class="crash__disk">
+        <h3>{demo.disk}</h3>
+        <p class="file" data-saved>
+          <code>sessions-3768.json</code>
+          <span data-saved-count>{fill(demo.saved, { n: "3" })}</span>
+        </p>
+        <div class="file" data-spool>
+          <code>spool-3768/</code>
+          <span data-spool-count>{fill(demo.spooled, { n: "0" })}</span>
+          <div class="file__pile" aria-hidden="true" data-pile></div>
+        </div>
+      </div>
+    </div>
 
-  <div class="facts">
-    {crash.facts.map((fact) => <p>{fact}</p>)}
+    <ul class="facts">
+      {copy.facts.map((fact) => <li>{fact}</li>)}
+    </ul>
+
+    <details class="fold">
+      <summary>{copy.transcriptTitle}</summary>
+      <ol class="replay">
+        {
+          copy.steps.map(({ title, lines }) => (
+            <li>
+              <p>{title}</p>
+              <div class="replay__screen" lang="en">
+                {lines.map(({ text, prompt, lamp }) => (
+                  <p
+                    class:list={[
+                      "line",
+                      { "line--typed": prompt, "line--lamp": lamp },
+                    ]}
+                    set:text={text}
+                  />
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="small">{copy.transcriptNote}</p>
+    </details>
     <p class="link-row">
-      <a href={links.recoveryDecision}>{crash.decision}</a>
-      <a href={links.recoveryTest}>{crash.test}</a>
+      <a href={links.recoveryDecision}>{copy.decision}</a>
+      <a href={links.recoveryTest}>{copy.test}</a>
     </p>
   </div>
 </section>
+
+<script>
+  import "../scripts/crash";
+</script>

@@ -1,0 +1,22 @@
+---
+interface Props {
+  name: string;
+  title: string;
+  options: { value: string; label: string }[];
+  /** The heading beside it already says what the choice is about. */
+  quiet?: boolean;
+}
+const { name, title, options, quiet } = Astro.props;
+---
+
+<fieldset class="switch">
+  <legend class={quiet ? "visually-hidden" : undefined}>{title}</legend>
+  {
+    options.map(({ value, label }, index) => (
+      <label>
+        <input type="radio" name={name} value={value} checked={index === 0} />
+        <span>{label}</span>
+      </label>
+    ))
+  }
+</fieldset>

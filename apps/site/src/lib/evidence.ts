@@ -1,7 +1,7 @@
 import { SessionStore } from "@core/session-store";
 import type { AgentActivity, AgentStatus } from "@core/types";
 
-import { mapClaudeEvent } from "../../../../packages/adapters/claude-code/src/map-claude-event";
+import { FILE_PATH, HOOK_FIELDS, keep, SAMPLE_CONTENT } from "./payload";
 import {
   playSession,
   SESSION_COUNT,
@@ -76,19 +76,6 @@ export function simulationSummary(): SimulationSummary {
   return summary;
 }
 
-/** A Claude Code hook call with work in it that Crewlight has no use for. */
-const HOOK_PAYLOAD = {
-  hook_event_name: "PreToolUse",
-  session_id: "7c1e0f52",
-  cwd: "/work/checkout-api",
-  tool_name: "Write",
-  tool_use_id: "toolu_01Hq",
-  transcript_path: "~/.claude/projects/checkout-api/7c1e0f52.jsonl",
-  permission_mode: "default",
-  "tool_input.file_path": "src/pricing/discounts.ts",
-  "tool_input.content": "export const PARTNER_RATE = 0.62; // not announced",
-} as const;
-
 export interface PayloadLine {
   name: string;
   value: string;
@@ -96,28 +83,14 @@ export interface PayloadLine {
 }
 
 /** Marks the fields whose value still exists in the event Crewlight creates. */
-export function payloadLines(): { input: PayloadLine[]; output: string } {
-  const nested = Object.entries(HOOK_PAYLOAD).filter(([name]) =>
-    name.startsWith("tool_input."),
-  );
-  const result = mapClaudeEvent({
-    ...Object.fromEntries(
-      Object.entries(HOOK_PAYLOAD).filter(([name]) => !name.includes(".")),
-    ),
-    tool_input: Object.fromEntries(
-      nested.map(([name, value]) => [name.slice("tool_input.".length), value]),
-    ),
-  });
-  if (result.kind !== "event") {
-    throw new Error("The sample hook payload was not accepted.");
-  }
-  const output = JSON.stringify(result.event, null, 2);
-  return {
-    input: Object.entries(HOOK_PAYLOAD).map(([name, value]) => ({
-      name,
-      value,
-      kept: output.includes(JSON.stringify(value)),
-    })),
-    output,
-  };
+export function payloadLines(): PayloadLine[] {
+  const output = keep(SAMPLE_CONTENT);
+  return Object.entries({
+    ...HOOK_FIELDS,
+    "tool_input.file_path": FILE_PATH,
+  }).map(([name, value]) => ({
+    name,
+    value,
+    kept: output.includes(JSON.stringify(value)),
+  }));
 }

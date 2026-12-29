@@ -1,24 +1,44 @@
 ---
 import type { Copy } from "../content";
+import Choice from "./Choice.astro";
 
 interface Props {
-  copy: Copy;
+  copy: Copy["fit"];
 }
-const { fit } = Astro.props.copy;
+const { copy } = Astro.props;
+const { answers, questions } = copy;
+const options = (...values: (keyof typeof answers)[]) =>
+  values.map((value) => ({ value, label: answers[value] }));
 ---
 
-<section class="section wrap fit" id="fit" aria-labelledby="fit-title">
-  <h2 id="fit-title">{fit.title}</h2>
-  <div>
-    <h3>{fit.goodTitle}</h3>
-    <ul>
-      {fit.good.map((item) => <li>{item}</li>)}
-    </ul>
+<section class="section wrap" aria-labelledby="fit-title">
+  <div class="intro">
+    <h2 id="fit-title">{copy.title}</h2>
   </div>
-  <div>
-    <h3>{fit.waitTitle}</h3>
-    <ul>
-      {fit.wait.map((item) => <li>{item}</li>)}
-    </ul>
+  <div class="fit card" data-choices>
+    <div class="fit__questions">
+      <Choice
+        name="count"
+        title={questions.count}
+        options={options("many", "one")}
+      />
+      <Choice
+        name="agent"
+        title={questions.agent}
+        options={options("claude", "codex", "other")}
+      />
+      <Choice
+        name="system"
+        title={questions.system}
+        options={options("windows", "mac", "linux")}
+      />
+    </div>
+    <div class="fit__notes" role="status">
+      {copy.notes.map(({ when, text }) => <p data-for={when}>{text}</p>)}
+    </div>
   </div>
 </section>
+
+<script>
+  import "../scripts/choices";
+</script>

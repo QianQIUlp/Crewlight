@@ -93,17 +93,19 @@ In **Settings → Build → Build watch paths**, use these include paths:
 
 ```text
 apps/site/*
+packages/adapters/*
+packages/companion/*
 packages/core/*
-packages/adapters/claude-code/*
+packages/daemon/*
 pnpm-lock.yaml
 pnpm-workspace.yaml
 package.json
 ```
 
-Leave excludes empty. The page runs Crewlight's own status logic and shows the
-output of its Claude Code adapter, both compiled from source, so it has to be
-rebuilt when they change. These paths still avoid a rebuild for unrelated
-changes, such as desktop-only ones.
+Leave excludes empty. The page runs Crewlight's own hook adapters, status logic,
+desktop window and companion, all compiled from source, so it has to be rebuilt
+when they change. These paths still avoid a rebuild for unrelated changes, such
+as documentation ones.
 
 ## Custom domain
 
@@ -132,6 +134,8 @@ Verify:
 - GitHub, documentation, release, and license links open the intended pages.
 - `/og.png`, `/og-zh.png`, `/sitemap.xml`, `/robots.txt`, and `/favicon.svg` are reachable.
 - Response headers include the policies defined in `apps/site/public/_headers`.
+- The desktop window and the companion inside the page load and react to clicks.
+  They are the pages under `/play/`, which only this site may frame.
 - Fingerprinted `/_astro/*` assets use immutable caching.
 - An unknown path returns the custom `404.html` response with HTTP 404 rather
   than falling back to the home page.

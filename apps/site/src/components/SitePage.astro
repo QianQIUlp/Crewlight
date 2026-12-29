@@ -8,6 +8,7 @@ import Decisions from "./Decisions.astro";
 import Fit from "./Fit.astro";
 import Hero from "./Hero.astro";
 import Install from "./Install.astro";
+import Morning from "./Morning.astro";
 import ParallelProof from "./ParallelProof.astro";
 import Privacy from "./Privacy.astro";
 import SiteFooter from "./SiteFooter.astro";
@@ -29,13 +30,14 @@ if (locale === "zh") {
   <SiteHeader copy={copy} />
   <main id="main">
     <Hero copy={copy} />
-    <AppTour copy={copy} />
+    <Morning copy={copy.morning} />
+    <AppTour copy={copy.app} />
     <ParallelProof copy={copy} />
-    <CrashProof copy={copy} />
-    <Privacy copy={copy} />
-    <Decisions copy={copy} />
-    <Install copy={copy} />
-    <Fit copy={copy} />
+    <CrashProof copy={copy.crash} />
+    <Privacy copy={copy.privacy} />
+    <Decisions copy={copy.decisions} />
+    <Fit copy={copy.fit} />
+    <Install copy={copy.install} />
   </main>
   <SiteFooter copy={copy} />
 </BaseLayout>

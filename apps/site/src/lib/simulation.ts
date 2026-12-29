@@ -13,13 +13,19 @@ export interface SessionOutcome {
   missedByCrewlight: number;
 }
 
+/** One step of a session: is a prompt open, and who shows it? */
+export interface SessionMoment {
+  waiting: boolean;
+  lastEvent: boolean;
+  crewlight: boolean;
+}
+
 /**
  * Plays one random session through both models: a main agent with up to three
  * background subagents. The generator is the one Crewlight's test suite uses.
  */
-export function playSession(seed: number): SessionOutcome {
+export function* replaySession(seed: number): Generator<SessionMoment> {
   const store = new SessionStore();
-  const outcome = { moments: 0, missedByLastEvent: 0, missedByCrewlight: 0 };
   let clock = 0;
   let lastEvent: AgentStatus | undefined;
   let crewlight: AgentStatus | undefined;
@@ -43,10 +49,21 @@ export function playSession(seed: number): SessionOutcome {
         activity,
       }).status;
     }
-    if (truth.unanswered > 0) {
+    yield {
+      waiting: truth.unanswered > 0,
+      lastEvent: lastEvent === "waiting_permission",
+      crewlight: crewlight === "waiting_permission",
+    };
+  }
+}
+
+export function playSession(seed: number): SessionOutcome {
+  const outcome = { moments: 0, missedByLastEvent: 0, missedByCrewlight: 0 };
+  for (const { waiting, lastEvent, crewlight } of replaySession(seed)) {
+    if (waiting) {
       outcome.moments += 1;
-      outcome.missedByLastEvent += Number(lastEvent !== "waiting_permission");
-      outcome.missedByCrewlight += Number(crewlight !== "waiting_permission");
+      outcome.missedByLastEvent += Number(!lastEvent);
+      outcome.missedByCrewlight += Number(!crewlight);
     }
   }
   return outcome;

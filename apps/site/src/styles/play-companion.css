@@ -1,0 +1,20 @@
+/* The site has no dark version, so the companion on it stays light too. */
+:root {
+  color-scheme: light;
+}
+
+/* A phone is narrower than the companion's own window ever gets. */
+@media (max-width: 25rem) {
+  .filters {
+    gap: 0.8rem;
+  }
+
+  .session-card {
+    gap: 0 0.5rem;
+    padding-inline: 0.6rem;
+  }
+
+  :is(.session-total, .panel-footer > span) {
+    display: none;
+  }
+}

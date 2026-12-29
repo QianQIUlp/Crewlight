@@ -1,20 +1,18 @@
 ---
-import type { Copy } from "../content";
-
 interface Props {
   code: string;
-  copy: Copy;
+  labels: { copy: string; copied: string };
 }
-const { code, copy } = Astro.props;
+const { code, labels } = Astro.props;
 ---
 
 <div class="code">
   <pre tabindex="0"><code>{code}</code></pre>
   <button
     type="button"
-    data-copy={copy.install.copy}
-    data-copied={copy.install.copied}
-    hidden>{copy.install.copy}</button
+    data-copy={labels.copy}
+    data-copied={labels.copied}
+    hidden>{labels.copy}</button
   >
 </div>
 

@@ -1,53 +1,62 @@
 ---
 import { links, type Copy } from "../content";
 import { payloadLines } from "../lib/evidence";
+import { keep, SAMPLE_CONTENT } from "../lib/payload";
 
 interface Props {
-  copy: Copy;
+  copy: Copy["privacy"];
 }
-const { privacy } = Astro.props.copy;
-const { input, output } = payloadLines();
+const { copy } = Astro.props;
 ---
 
-<section class="section wrap" id="privacy" aria-labelledby="privacy-title">
+<section id="privacy" class="section wrap" aria-labelledby="privacy-title">
   <div class="intro">
-    <h2 id="privacy-title">{privacy.title}</h2>
-    <p>{privacy.lead}</p>
+    <h2 id="privacy-title">{copy.title}</h2>
+    <p>{copy.lead}</p>
   </div>
 
-  <div class="sheet">
-    <div>
-      <h3>{privacy.inputTitle}</h3>
-      <dl class="payload">
+  <div class="filter" data-privacy data-labels={JSON.stringify(copy)}>
+    <div class="filter__side card">
+      <h3>{copy.inputTitle}</h3>
+      <label class="secret">
+        <span>{copy.inputHint}</span>
+        <textarea
+          rows="2"
+          spellcheck="false"
+          autocomplete="off"
+          readonly
+          lang="en"
+          set:text={SAMPLE_CONTENT}
+        />
+      </label>
+      <dl class="payload" lang="en">
         {
-          input.map(({ name, value, kept }) => (
-            <div>
+          payloadLines().map(({ name, value, kept }) => (
+            <div data-kept={kept ? "" : undefined}>
               <dt>{name}</dt>
               <dd>
-                {kept ? (
-                  value
-                ) : (
-                  <>
-                    <span class="redacted" aria-hidden="true">
-                      {value}
-                    </span>
-                    <span class="visually-hidden">{privacy.dropped}</span>
-                  </>
-                )}
+                {kept ? value : <s>{value}</s>}
+                {!kept && <span class="visually-hidden">{copy.dropped}</span>}
               </dd>
             </div>
           ))
         }
       </dl>
+      <p class="small">{copy.inputNote}</p>
     </div>
-    <div>
-      <h3>{privacy.outputTitle}</h3>
-      <pre tabindex="0">{output}</pre>
-      <p><a href={links.payloadFilter}>{privacy.filter}</a></p>
+    <div class="filter__side card">
+      <h3>{copy.outputTitle}</h3>
+      <pre lang="en"><code data-output set:text={keep(SAMPLE_CONTENT)} /></pre>
+      <p class="filter__verdict" role="status" data-verdict>{copy.start}</p>
+      <p><a href={links.payloadFilter}>{copy.filter}</a></p>
     </div>
   </div>
 
-  <ul class="facts">
-    {privacy.facts.map((fact) => <li>{fact}</li>)}
+  <ul class="facts facts--four">
+    {copy.facts.map((fact) => <li>{fact}</li>)}
   </ul>
 </section>
+
+<script>
+  import "../scripts/privacy";
+</script>

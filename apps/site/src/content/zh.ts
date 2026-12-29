@@ -17,7 +17,7 @@ export const zh: Copy = {
     title: "Crewlight：哪个编程 Agent 在等你，一眼就知道",
     description:
       "Crewlight 把你电脑上所有 Claude Code 和 Codex 会话收进一个列表，需要你的那个排在最前面。免费，开源。",
-    imageAlt: "Crewlight 列出五个编程 Agent，等待批准的那个排在最前面",
+    imageAlt: "五个终端里各有一个编程 Agent，Crewlight 的小窗写着是谁在等你",
   },
   skip: "跳到正文",
   home: "Crewlight 首页",
@@ -25,66 +25,69 @@ export const zh: Copy = {
   nav: {
     label: "本页目录",
     items: [
-      { label: "界面", href: "#app" },
+      { label: "试用", href: "#app" },
       { label: "可靠性", href: "#parallel" },
       { label: "隐私", href: "#privacy" },
       { label: "安装", href: "#install" },
     ],
   },
-  lamp: {
-    on: "1 个在等你",
-    off: "没人在等你",
-  },
   hero: {
     titleOn: ["五个 Agent，", "有一个在等你。"],
     titleOff: ["五个 Agent，", "都不用你管。"],
-    lead: "Agent 停下来等你批准的时候，看上去跟还在干活一样，切到它的终端才会发现。Crewlight 把所有 Claude Code 和 Codex 会话收进一个列表，需要你的那个排在最前面。",
+    lead: "Agent 停下来等你批准的时候，看上去跟还在干活一样，切到它的终端才会发现。Crewlight 把所有 Claude Code 和 Codex 会话收进一个列表，谁需要你，谁就排在最前面。",
     install: "安装",
     source: "在 GitHub 看源码",
     facts:
       "免费、开源的桌面应用，支持 Windows、macOS 和 Linux。只在你自己的电脑上运行，不用注册账号。",
   },
-  board: {
-    title: "你的会话",
-    note: "会话是示例，状态由 Crewlight 的真实代码在这个页面里算出来。",
+  stage: {
+    label: "一个桌面，上面开着五个终端",
+    find: "有一个终端停下来等你了。是哪个？点它。",
+    wrong: "{id} 还在干活，再找找。",
+    found:
+      "就是 {id}，你找了 {seconds} 秒。以后不用找，看 Crewlight 的小窗就行。",
+    reveal: "是 {id}。Crewlight 开着的话，它的小窗会亮起来。",
+    waiting: "{id} 在等你。到它的终端里回答。",
+    answered: "{id} 接着干活了。命令执行完，灯就灭。",
+    calm: "都在干活，不用管。",
+    invitation: "Crewlight 还没打开",
+    turnOn: "打开 Crewlight",
+    turnOff: "关掉它，再找一次",
     pause: "暂停",
     resume: "继续",
-    states: {
-      waiting: "等你批准",
-      using: "正在用 {tool}",
-      working: "运行中",
-      stale: "很久没动静",
-      ready: "已完成",
-      failed: "失败",
-    },
+    companion: "Crewlight 悬浮窗",
+    note: "终端里的内容是示例。Crewlight 的小窗是真的，界面和状态判断都是它的源码，就在这个页面里运行。它只告诉你是谁在等，回答还是在终端里进行。",
   },
-  terminal: {
-    title: "{id} 的终端",
-    question: "{agent} 想执行",
-    allow: "允许",
-    deny: "拒绝",
-    allowed: "已允许。命令执行完，{id} 接着干活了。",
-    denied: "已拒绝，{id} 接着干活了。",
-    note: "回答在终端里进行。Crewlight 只告诉你是哪一个，不会替你批准。",
-    announceAsk: "{id} 在等你。",
+  morning: {
+    title: "你没看见的每一分钟，它都在白等。",
+    lead: "上午九点到十二点，五个 Agent 各干各的，中途会停下来问你。隔多久看一次终端，由你来调。",
+    without: "自己去看终端",
+    with: "有 Crewlight 提醒",
+    every: "每隔 {n} 分钟看一次",
+    total: "五个 Agent 一共白等了",
+    hours: "{h} 小时 {m} 分",
+    minutes: "{m} 分钟",
+    answered: "你回答了 {n} 个问题",
+    key: "停下来等你",
+    from: "9:00",
+    to: "12:00",
+    note: "示例日程，不是实测数据。有提醒的那一边，按你 1 分钟内回去回答来算。",
   },
   app: {
-    title: "一个没人回答的问题，白等了 25 分钟。",
-    lead: "14:06，一个 Agent 问能不能执行数据库迁移，你正盯着另一个终端。14:31 切回来，才看见它的问题。",
-    without: "没有 Crewlight",
-    with: "有 Crewlight",
-    working: "干活",
-    wait: "等了你 25 分钟",
-    waitShort: "等了你 1 分钟",
-    timelineNote: "这是举例，不是实测数据。",
-    desktopAlt:
-      "Crewlight 桌面应用：一条醒目的琥珀色横幅写着有一个会话需要你，下面的列表把它排在第一个",
-    desktop:
-      "桌面应用列出全部会话，顺序就是你该看的顺序：等你的、失败的、很久没动静的、正在运行的、已完成的。",
-    companionAlt:
-      "Crewlight 悬浮窗，因为有会话在等你而变成琥珀色，下面列着四个会话",
-    companion:
-      "悬浮窗停在编辑器上面。大家都在干活时它是灰的，有谁需要你，它就亮成琥珀色。",
+    title: "这就是真的应用，随便点。",
+    lead: "没有重画，也没有录屏，这个窗口跑的就是桌面应用的源码。菜单可以切换，会话可以展开，主题也可以换成深色。再让几个 Agent 出点状况，看列表怎么排。",
+    ask: "让一个停下来提问",
+    fail: "让一个失败",
+    finish: "让一个干完",
+    allow: "去终端里批准",
+    pause: "暂停",
+    resume: "继续",
+    desktop: "Crewlight 桌面应用",
+    companion: "Crewlight 悬浮窗",
+    order:
+      "列表的顺序就是你该看的顺序：等你的、失败的、很久没动静的、正在运行的、已完成的。",
+    small:
+      "这个屏幕放不下主窗口，这里放的是悬浮窗。用电脑打开，能玩到完整的应用。",
     supportTitle: "能接哪些工具",
     support: [
       "Claude Code 和 Codex，用的是它们官方文档里的 hooks。",
@@ -96,21 +99,27 @@ export const zh: Copy = {
   },
   parallel: {
     title: "Agent 会同时做几件事，提问就是这样被盖掉的。",
-    lead: "Claude Code 会并行调用工具。假如其中一个停下来问你能不能执行，另一个过了一会儿正常结束，只看最新事件的话，列表就会显示「运行中」。提问其实还留在终端里。Agent 卡在那里，不会再发出任何消息，列表就一直错下去。",
-    table: {
-      caption: "每个事件之后，两种做法各显示什么",
-      event: "发生了什么",
-      read: "Read",
-      bash: "Bash",
+    lead: "Claude Code 会并行调用工具。其中一个停下来问你能不能执行，另一个过一会儿正常结束。只看最新事件的话，列表就会显示「运行中」，而提问还留在终端里。Agent 卡在那里，不会再发消息，列表就一直错下去。",
+    demo: {
+      label: "时间",
+      play: "播放",
+      allow: "批准这个命令",
+      again: "再看一遍",
       lastEvent: "只看最新事件",
       crewlight: "Crewlight",
-      wrong: "错了",
+      wrong: "错了，提问还开着",
+      ledger: "Crewlight 的账本",
+      open: "没结束",
+      suspect: "没结束，可能在提问",
+      closed: "已结束",
+      queued: "还没开始",
+      asking: "提问开着",
       events: [
         "Read 开始",
         "Bash 开始",
         "Bash 请求批准",
         "Read 结束",
-        "你批准，Bash 执行完",
+        "你批准了，Bash 执行完",
       ],
       statuses: {
         using_tool: "正在用工具",
@@ -125,7 +134,7 @@ export const zh: Copy = {
   },
   wall: {
     title: "随机跑 2,000\u00a0段会话，Crewlight 一次提问都没丢",
-    lead: "每盏灯是一段 Claude Code 会话，后台最多带三个子 Agent。从提问到回答，它一直显示着，灯就亮；中途丢过一次，灯就灭。现在就是你的浏览器在算，用的是 Crewlight 自己的代码和它测试里的随机生成器。",
+    lead: "每盏灯是一段 Claude Code 会话，后台最多带三个子 Agent。从提问到回答，它一直显示着，灯就亮；中途丢过一次，灯就灭。现在就是你的浏览器在算，用的是 Crewlight 自己的代码和它测试里的随机生成器。点任意一盏灯，可以看那一段的经过。",
     lastEvent: "只看最新事件",
     lastEventNote: "Crewlight v0.5.0 就是这么做的。",
     crewlight: "现在的 Crewlight",
@@ -133,12 +142,36 @@ export const zh: Copy = {
     count: "{total} 段会话里，{missed} 段丢过提问",
     again: "换 2,000 段新的再跑一遍",
     running: "正在跑…",
+    xray: {
+      lost: "第 {n} 段：提问开了 {open} 步，只看最新事件漏掉了 {missed} 步",
+      kept: "第 {n} 段：提问开了 {open} 步，两种做法都显示了",
+      none: "第 {n} 段：没有提问",
+      truth: "提问开着",
+      late: "Crewlight 会比提问多亮一会儿：没有哪个 Agent 会报告「已批准」，要等命令执行完才知道。",
+      next: "下一段丢过提问的",
+    },
     caveat:
       "会话是程序随机生成的，只能比较两种做法，说明不了你平时会遇到多少次。",
   },
   crash: {
     title: "强行杀掉 Crewlight，再启动，它还记得谁在等你。",
-    lead: "Agent 在等你的时候不会再发消息。Crewlight 重启后如果从零开始，就不会知道还有谁在等。所以每次变化都先存盘，再确认收到；停机期间发生的事也会先记下来，等它回来补上。",
+    lead: "Agent 在等你的时候不会再发消息，所以重启后从零开始的工具，永远不会知道还有谁在等。Crewlight 每收到一个事件都先存盘，再确认。你可以亲手杀掉它。",
+    demo: {
+      kill: "kill -9 Crewlight",
+      restart: "重新启动",
+      agents: "Agent",
+      app: "Crewlight",
+      companion: "Crewlight 悬浮窗，可以被强行杀掉再启动",
+      disk: "磁盘",
+      saved: "{n} 个没结束的会话",
+      spooled: "{n} 个事件在排队",
+      up: "正在运行。磁盘上的文件会跟着每个事件更新。",
+      down: "Crewlight 没了，Agent 还在干活。它们的事件先排在磁盘上，现在有 {n} 个。",
+      back: "回来了。停机 {seconds} 秒，期间的 {n} 个事件都补上了，{waiting} 还在等你。",
+      pause: "暂停",
+      resume: "继续",
+    },
+    transcriptTitle: "真实终端里的同一过程",
     steps: [
       {
         title: "两个 Agent，其中一个在等你",
@@ -179,8 +212,13 @@ export const zh: Copy = {
     title: "你的代码和对话，Crewlight 不留。",
     lead: "每次调用工具之前，Claude Code 都会把完整的请求交给 hook，连准备写进文件的内容也在里面。Crewlight 的 hook 只抄下判断状态要用的几个字段，然后就结束运行，其余内容跟着一起消失。",
     inputTitle: "Claude Code 发来的",
+    inputHint: "把下面的文件内容改成任何机密",
+    inputNote: "你输入的文字只留在这个页面里。",
     outputTitle: "Crewlight 留下的",
     dropped: "已丢弃",
+    start: "改改文件内容，看这里会不会变。",
+    same: "你写了 {n} 个字，这里一个字都没变。",
+    different: "这里变了。这是 bug，请告诉我们。",
     filter: "只取这几个字段的代码",
     facts: [
       "Crewlight 只监听本机，网页想偷偷访问会被拒绝。没有任何云端服务。",
@@ -190,9 +228,7 @@ export const zh: Copy = {
     ],
   },
   decisions: {
-    title: "几个更简单的办法，和没用它们的原因",
-    option: "想过的办法",
-    reason: "为什么没用",
+    title: "几个更简单的办法，为什么都没采用",
     rows: [
       {
         option: "提问超时就自动消失",
@@ -230,55 +266,88 @@ export const zh: Copy = {
       ci: "测试运行记录",
     },
   },
+  fit: {
+    title: "适不适合你",
+    questions: {
+      agent: "主要用哪个 Agent",
+      count: "同时开几个",
+      system: "什么系统",
+    },
+    answers: {
+      claude: "Claude Code",
+      codex: "Codex",
+      other: "别的",
+      one: "一个",
+      many: "好几个",
+      windows: "Windows",
+      mac: "macOS",
+      linux: "Linux",
+    },
+    notes: [
+      {
+        when: "one",
+        text: "一次只开一个的话，它自带的通知就够用了，不用装 Crewlight。",
+      },
+      { when: "many claude", text: "正合适。Claude Code 的支持最完整。" },
+      {
+        when: "many codex",
+        text: "合适。有一个例外：Codex 不会报告一批并行的工具什么时候全部结束，同一时刻启动的工具仍然可能盖掉提问。",
+      },
+      {
+        when: "many other",
+        text: "可以试试。另外 17 种 Agent 和编辑器是实验性支持，能看到多少状态各不相同。",
+      },
+      {
+        when: "many windows",
+        text: "Windows 11 是正式支持的系统。安装包没有代码签名，第一次运行会有提示。",
+      },
+      {
+        when: "many mac",
+        text: "macOS 目前是预览版，要从源码启动。",
+      },
+      {
+        when: "many linux",
+        text: "Linux 目前是预览版，要从源码启动。",
+      },
+      {
+        when: "many",
+        text: "批准之后，那一行要等命令执行完才会变，因为没有哪个 Agent 会报告「已批准」。桌面应用目前只有英文界面。",
+      },
+    ],
+  },
   install: {
     title: "安装",
     copy: "复制",
     copied: "已复制",
+    routes: { source: "从源码启动", windows: "Windows 安装包" },
     source: {
-      title: "从源码安装，Windows、macOS、Linux 都可以",
-      lead: "本页介绍的就是这个版本。需要 Git 和 Node.js 22 或更新的版本。",
-      steps: [
-        {
-          text: "下载并构建。",
-          code: "git clone https://github.com/QianQIUlp/Crewlight.git\ncd Crewlight\ncorepack enable\npnpm install --frozen-lockfile\npnpm build",
-        },
-        {
-          text: "运行下面的命令，把它打印的 hook 设置合并到 Claude Code 的设置文件里，原有内容要保留。文件在哪，命令的输出里有写。",
-          code: "node packages/cli/dist/index.js setup claude-code --print",
-        },
-        {
-          text: "打开桌面应用，在里面启动本地服务。",
-          code: "pnpm desktop:dev",
-        },
-      ],
-      claude: "Claude Code 接入指南",
-      codex: "Codex 接入指南",
-      undo: "不想用了，删掉加进去的 hook 设置、克隆下来的文件夹，还有保存状态的目录：Linux 是 ~/.local/state/crewlight，macOS 是 ~/Library/Application Support/Crewlight/state，Windows 是 %LOCALAPPDATA%\\Crewlight\\state。",
+      lead: "本页介绍的就是这个版本，Windows、macOS、Linux 都可以。需要 Git 和 Node.js 22 或更新的版本。",
+      build: "下载并构建。",
+      buildCode:
+        "git clone https://github.com/QianQIUlp/Crewlight.git\ncd Crewlight\ncorepack enable\npnpm install --frozen-lockfile\npnpm build",
+      agent: "接上你的 Agent",
+      claude: {
+        text: "把打印出来的 hook 设置合并到 Claude Code 的设置文件里，原有内容要保留。文件在哪，命令的输出里有写。",
+        code: "node packages/cli/dist/index.js setup claude-code --print",
+        guide: "Claude Code 接入指南",
+      },
+      codex: {
+        text: "把打印出来的 hook 设置合并到 Codex 的配置里，再到 Codex 的 /hooks 里确认信任。",
+        code: "node packages/cli/dist/index.js setup codex-hooks --print",
+        guide: "Codex 接入指南",
+      },
+      open: "打开桌面应用，在里面启动本地服务。",
+      openCode: "pnpm desktop:dev",
     },
+    undoTitle: "不想用了怎么删",
+    undo: "删掉加进去的 hook 设置、克隆下来的文件夹，还有保存状态的目录：Linux 是 ~/.local/state/crewlight，macOS 是 ~/Library/Application Support/Crewlight/state，Windows 是 %LOCALAPPDATA%\\Crewlight\\state。",
     windows: {
-      title: "Windows 安装包",
       lead: "0.5.0 候选版，2026 年 8 月发布，不需要 Node.js。上面讲的并行跟踪和崩溃恢复，这个版本里还没有。",
       warning:
         "安装包没有代码签名，运行时 Windows 会提示发布者未知。运行之前，请先和下载页上的 .sha256 文件核对校验值。",
       code: "Get-FileHash .\\crewlight-v0.5.0-windows-x64-installer.exe",
       action: "打开 v0.5.0 下载页",
     },
-  },
-  fit: {
-    title: "适不适合你",
-    goodTitle: "适合",
-    good: [
-      "你会在一台电脑上同时开好几个 Claude Code 或 Codex。",
-      "你想继续用现在的终端和编辑器，不想为此换一套。",
-      "比起官网怎么说，你更愿意自己去看源码。",
-    ],
-    waitTitle: "暂时不适合",
-    wait: [
-      "一次只开一个 Agent，它自带的通知就够用了。",
-      "主要用 Codex，而且经常并行调用工具。Codex 不会报告一批工具什么时候全部结束，同一时刻启动的工具仍然可能盖掉提问。",
-      "希望批准之后列表马上更新。目前没有哪个 Agent 会报告「已批准」，所以那一行要等命令执行完才会变。",
-      "需要带签名的安装包，或者中文界面。桌面应用目前只有英文。",
-    ],
   },
   footer: {
     author: "Crewlight 由 {author} 开发和维护，MIT 许可证。",
@@ -288,7 +357,6 @@ export const zh: Copy = {
       architecture: "架构说明",
       license: "许可证",
     },
-    typeface: "西文字体是 {typeface}，空中客车为驾驶舱屏幕定制的字体。",
   },
   notFound: {
     title: "这个地址没有页面。",

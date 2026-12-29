@@ -1,10 +1,9 @@
 ---
 import "../styles/global.css";
 
-import regularFont from "../assets/fonts/b612-latin-400-normal.woff2?url";
-import boldFont from "../assets/fonts/b612-latin-700-normal.woff2?url";
+import regularFont from "../assets/fonts/rubik-latin-400-normal.woff2?url";
+import mediumFont from "../assets/fonts/rubik-latin-500-normal.woff2?url";
 import chineseRegularFont from "../assets/fonts/noto-sans-sc-400-subset.woff2?url";
-import chineseBoldFont from "../assets/fonts/noto-sans-sc-700-subset.woff2?url";
 import type { Locale } from "../content";
 
 interface Props {
@@ -28,11 +27,7 @@ const canonical = new URL(Astro.url.pathname, site);
 const englishUrl = new URL("/", site);
 const chineseUrl = new URL("/zh/", site);
 const socialImage = new URL(zh ? "/og-zh.png" : "/og.png", site);
-const fonts = [
-  regularFont,
-  boldFont,
-  ...(zh ? [chineseRegularFont, chineseBoldFont] : []),
-];
+const fonts = [regularFont, mediumFont, ...(zh ? [chineseRegularFont] : [])];
 ---
 
 <!doctype html>
@@ -52,7 +47,7 @@ const fonts = [
       ))
     }
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#ffb000" />
+    <meta name="theme-color" content="#f4f7f3" />
     <meta name="color-scheme" content="light" />
     <meta name="description" content={description} />
     <meta name="application-name" content="Crewlight" />

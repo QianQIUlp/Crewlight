@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <title>Crewlight</title>
-  <rect width="128" height="128" rx="20" fill="#ffb000" />
+  <rect width="128" height="128" rx="26" fill="#2d5448" />
   <path
     d="M20 64h24l8-20 13 42 12-58 11 36h20"
     fill="none"
-    stroke="#121514"
+    stroke="#f2b65c"
     stroke-linecap="round"
     stroke-linejoin="round"
     stroke-width="9"

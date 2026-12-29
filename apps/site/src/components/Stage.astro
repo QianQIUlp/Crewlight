@@ -1,0 +1,94 @@
+---
+import companionPicture from "../assets/screens/companion.webp";
+import type { Copy } from "../content";
+import { AGENTS, OPENING_QUESTION } from "../lib/agents";
+
+interface Props {
+  copy: Copy["stage"];
+}
+const { copy } = Astro.props;
+---
+
+<div class="stage" data-stage data-labels={JSON.stringify(copy)}>
+  <div class="stage__bar">
+    <p role="status" data-message>{copy.find}</p>
+    <span class="stage__clock" aria-hidden="true" data-clock></span>
+    <button class="link-button" type="button" data-turn-off hidden>
+      {copy.turnOff}
+    </button>
+    <button class="link-button" type="button" data-pause hidden>
+      {copy.pause}
+    </button>
+  </div>
+
+  <div class="desk" role="group" aria-label={copy.label}>
+    {
+      AGENTS.map(({ id, agent, jobs, question }) => (
+        <article class="terminal" data-terminal={id}>
+          <h2>
+            <button type="button">{id}</button>
+            <span>{agent}</span>
+          </h2>
+          <div class="terminal__lines" lang="en" data-lines>
+            {jobs.slice(0, 2).map(({ tool, detail, result }) => (
+              <>
+                <p class="job">{`${tool} ${detail}`}</p>
+                <p class="result">{result}</p>
+              </>
+            ))}
+            {id === OPENING_QUESTION && (
+              <div class="question" data-question>
+                <p>Run this command?</p>
+                <p class="question__command">{question.command}</p>
+                <p>
+                  <button type="button" data-answer="yes">
+                    1. Yes
+                  </button>
+                  <button type="button" data-answer="no">
+                    2. No
+                  </button>
+                </p>
+              </div>
+            )}
+          </div>
+        </article>
+      ))
+    }
+
+    <div class="floating">
+      <div class="invitation" data-invitation>
+        <p>{copy.invitation}</p>
+        <button class="button button--solid" type="button" data-turn-on>
+          {copy.turnOn}
+        </button>
+      </div>
+      <div class="companion" data-companion data-title={copy.companion} hidden>
+      </div>
+      <noscript>
+        <img
+          class="companion"
+          src={companionPicture.src}
+          width={companionPicture.width}
+          height={companionPicture.height}
+          alt={copy.companion}
+        />
+      </noscript>
+    </div>
+  </div>
+</div>
+<p class="small stage__note">{copy.note}</p>
+
+<template id="question-template">
+  <div class="question" data-question>
+    <p>Run this command?</p>
+    <p class="question__command" data-command></p>
+    <p>
+      <button type="button" data-answer="yes">1. Yes</button>
+      <button type="button" data-answer="no">2. No</button>
+    </p>
+  </div>
+</template>
+
+<script>
+  import "../scripts/hero";
+</script>

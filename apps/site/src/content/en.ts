@@ -5,7 +5,7 @@ export const en = {
     description:
       "Crewlight puts every Claude Code and Codex session on your computer in one list, with the one that needs you on top. Free and open source.",
     imageAlt:
-      "Crewlight listing five coding agents, with the one that waits for permission on top",
+      "Five terminals with coding agents, and Crewlight's small window, which names the one that waits for you",
   },
   skip: "Skip to content",
   home: "Crewlight home",
@@ -13,15 +13,11 @@ export const en = {
   nav: {
     label: "On this page",
     items: [
-      { label: "The app", href: "#app" },
+      { label: "Try it", href: "#app" },
       { label: "Reliability", href: "#parallel" },
       { label: "Privacy", href: "#privacy" },
       { label: "Install", href: "#install" },
     ],
-  },
-  lamp: {
-    on: "1 waiting",
-    off: "None waiting",
   },
   hero: {
     titleOn: ["Five agents.", "One is waiting for you."],
@@ -32,47 +28,55 @@ export const en = {
     facts:
       "A free, open-source desktop app for Windows, macOS and Linux. Runs on your own computer, no account needed.",
   },
-  board: {
-    title: "Your sessions",
-    note: "Sample sessions. Their status comes from Crewlight's real code, running in this page.",
+  stage: {
+    label: "A desktop with five open terminals",
+    find: "One of these terminals has stopped and is waiting for you. Click it.",
+    wrong: "{id} is still working. Keep looking.",
+    found:
+      "Yes, {id}. That took you {seconds} seconds. From now on, a glance at the small window will do.",
+    reveal: "It is {id}. With Crewlight open, the small window lights up.",
+    waiting: "{id} is waiting for you. Answer in its terminal.",
+    answered:
+      "{id} is back at work. The light goes out when the command has ended.",
+    calm: "Everyone is working. Nothing for you to do.",
+    invitation: "Crewlight is not open",
+    turnOn: "Open Crewlight",
+    turnOff: "Close it and search again",
     pause: "Pause",
     resume: "Resume",
-    states: {
-      waiting: "Waiting for your OK",
-      using: "Using {tool}",
-      working: "Working",
-      stale: "No activity",
-      ready: "Finished",
-      failed: "Failed",
-    },
+    companion: "Crewlight's floating window",
+    note: "The terminals show sample work. The small window is the real thing: its interface and its logic are Crewlight's source code, running in this page. It tells you who is waiting. You still answer in the terminal.",
   },
-  terminal: {
-    title: "Terminal of {id}",
-    question: "{agent} wants to run",
-    allow: "Allow",
-    deny: "Deny",
-    allowed: "Allowed. The command has run, and {id} is back at work.",
-    denied: "Denied. {id} is back at work.",
-    note: "You answer in the terminal. Crewlight tells you which one it is and never answers for you.",
-    announceAsk: "{id} is waiting for you.",
+  morning: {
+    title: "For every minute you don't notice, an agent stands still.",
+    lead: "Nine to twelve, five agents at work, each stopping to ask you something now and then. You decide how often you check the terminals.",
+    without: "Checking the terminals",
+    with: "Told by Crewlight",
+    every: "A look every {n} minutes",
+    total: "Together, the agents waited",
+    hours: "{h} h {m} min",
+    minutes: "{m} min",
+    answered: "You answered {n} questions",
+    key: "Waiting for you",
+    from: "9:00",
+    to: "12:00",
+    note: "A sample morning, not a measurement. With Crewlight, it assumes that you answer within a minute.",
   },
   app: {
-    title: "One unanswered question, 25 minutes gone.",
-    lead: "At 14:06 an agent asks whether it may run a migration. You are busy with another one. At 14:31 you switch back and find the question.",
-    without: "Without Crewlight",
-    with: "With Crewlight",
-    working: "works",
-    wait: "waits 25 minutes for you",
-    waitShort: "waits 1 minute for you",
-    timelineNote: "An example, not a measurement.",
-    desktopAlt:
-      "The Crewlight desktop app: a large amber band says that one session needs you, and the list below shows it first",
-    desktop:
-      "The desktop app lists every session in the order you should look at them: waiting for you, failed, gone quiet, working, finished.",
-    companionAlt:
-      "The Crewlight floating window, amber because a session needs you, with the four sessions listed below",
-    companion:
-      "The floating window stays above your editor. It is grey while everyone works and turns amber when someone needs you.",
+    title: "This\u00a0is the real\u00a0app. Click\u00a0around.",
+    lead: "This window is neither a drawing nor a recording. It runs the desktop app's own source code. Use the menu, open a session, switch to the dark theme. Then give the agents some trouble and see how the list sorts itself.",
+    ask: "Let one ask a question",
+    fail: "Let one fail",
+    finish: "Let one finish",
+    allow: "Approve in the terminal",
+    pause: "Pause",
+    resume: "Resume",
+    desktop: "The Crewlight desktop app",
+    companion: "Crewlight's floating window",
+    order:
+      "The list has the order in which you should look at it: waiting for you, failed, gone quiet, working, finished.",
+    small:
+      "The main window needs more room than this screen has, so this is the floating one. Open the page on a computer to try the whole app.",
     supportTitle: "Works with",
     support: [
       "Claude Code and Codex, through the hooks both of them document.",
@@ -86,20 +90,26 @@ export const en = {
     title:
       "Agents do several things at once, and that is how a question gets lost.",
     lead: "Claude Code runs tools in parallel. Suppose one of them asks for permission and another finishes a moment later. A tracker that shows the latest event now says the agent is working. The question is still on the screen, and since the agent is blocked, nothing will ever correct the list.",
-    table: {
-      caption: "What each method shows after every event",
-      event: "What happens",
-      read: "Read",
-      bash: "Bash",
+    demo: {
+      label: "Time",
+      play: "Play",
+      allow: "Approve the command",
+      again: "Watch again",
       lastEvent: "Latest event only",
       crewlight: "Crewlight",
-      wrong: "wrong",
+      wrong: "Wrong, the question is still open",
+      ledger: "Crewlight's ledger",
+      open: "open",
+      suspect: "open, may be asking",
+      closed: "ended",
+      queued: "not started",
+      asking: "question open",
       events: [
         "Read starts",
         "Bash starts",
         "Bash asks for permission",
         "Read finishes",
-        "You allow it, Bash finishes",
+        "You approved it, and Bash has finished",
       ],
       statuses: {
         using_tool: "Using a tool",
@@ -114,7 +124,7 @@ export const en = {
   },
   wall: {
     title: "2,000 random sessions without losing a question",
-    lead: "Each lamp is one Claude Code session with up to three subagents in the background. It is lit if every question was shown for as long as it was open. Your browser is running this now, with Crewlight's own code and the random generator from its tests.",
+    lead: "Each lamp is one Claude Code session with up to three subagents in the background. It is lit if every question was shown for as long as it was open. Your browser is running this now, with Crewlight's own code and the random generator from its tests. Click any lamp to see what happened in that session.",
     lastEvent: "Latest event only",
     lastEventNote: "This is how Crewlight v0.5.0 worked.",
     crewlight: "Crewlight today",
@@ -122,13 +132,37 @@ export const en = {
     count: "A question was lost in {missed} of {total} sessions",
     again: "Run 2,000 new sessions",
     running: "Running…",
+    xray: {
+      lost: "Session {n}: a question was open for {open} steps, and the latest event hid it for {missed}",
+      kept: "Session {n}: a question was open for {open} steps, and both methods showed it",
+      none: "Session {n}: no question",
+      truth: "Question open",
+      late: "Crewlight stays lit a little longer than the question is open. No agent reports your approval, so it waits until the command has ended.",
+      next: "Next lost question",
+    },
     caveat:
       "The sessions are synthetic. They compare the two methods and cannot tell you how often this happens in your own work.",
   },
   crash: {
     title:
       "Force-kill Crewlight, restart it, and it still knows who was waiting.",
-    lead: "An agent that waits for you is silent. A tracker that restarts empty would never hear of it again. So Crewlight saves each change before it confirms the event, and whatever happens while it is down waits on disk until it is back.",
+    lead: "An agent that waits for you is silent, so a tracker that restarts empty would not hear of it again. Crewlight saves every event before it confirms it. Go ahead and kill it.",
+    demo: {
+      kill: "kill -9 Crewlight",
+      restart: "Start it again",
+      agents: "Agents",
+      app: "Crewlight",
+      companion: "Crewlight's floating window, which you can kill and restart",
+      disk: "Disk",
+      saved: "{n} unfinished sessions",
+      spooled: "{n} events in the queue",
+      up: "Running. The file on the disk follows every event.",
+      down: "Crewlight is gone and the agents keep working. Their events queue up on the disk, {n} so far.",
+      back: "It is back. It was down for {seconds} seconds and has caught up on {n} events. Still waiting for you: {waiting}.",
+      pause: "Pause",
+      resume: "Resume",
+    },
+    transcriptTitle: "The same in a real terminal",
     steps: [
       {
         title: "Two agents, one of them waiting",
@@ -171,8 +205,13 @@ export const en = {
     title: "Your code and conversations are not kept.",
     lead: "Before every tool call, Claude Code hands its hooks the full request, including the file it is about to write. Crewlight's hook copies only the few fields it needs to show a status, then exits, and the rest is gone with it.",
     inputTitle: "What Claude Code sends",
+    inputHint: "Change the file content below to any secret you like",
+    inputNote: "What you type stays in this page.",
     outputTitle: "What Crewlight keeps",
     dropped: "dropped",
+    start: "Change the file content and see whether this changes.",
+    same: "You wrote {n} characters, and nothing here has changed.",
+    different: "This has changed. That is a bug, please report it.",
     filter: "The code that does this",
     facts: [
       "Crewlight listens on your own machine only and refuses web pages that try to reach it. There is no cloud service.",
@@ -183,8 +222,6 @@ export const en = {
   },
   decisions: {
     title: "Simpler ideas, and why they were dropped",
-    option: "Idea",
-    reason: "Why not",
     rows: [
       {
         option: "Hide a question after a timeout",
@@ -224,55 +261,91 @@ export const en = {
       ci: "Test runs on GitHub",
     },
   },
+  fit: {
+    title: "Is it for you?",
+    questions: {
+      agent: "Your main agent",
+      count: "How many at once",
+      system: "Your system",
+    },
+    answers: {
+      claude: "Claude Code",
+      codex: "Codex",
+      other: "Another one",
+      one: "One",
+      many: "Several",
+      windows: "Windows",
+      mac: "macOS",
+      linux: "Linux",
+    },
+    notes: [
+      {
+        when: "one",
+        text: "With one agent at a time, its own notification is enough. You do not need Crewlight.",
+      },
+      {
+        when: "many claude",
+        text: "A good fit. Claude Code has the most complete support.",
+      },
+      {
+        when: "many codex",
+        text: "A good fit, with one exception. Codex does not report when a batch of parallel tools has ended, so a tool that starts at the same moment can still hide a question.",
+      },
+      {
+        when: "many other",
+        text: "Worth a try. 17 more agents and editors are supported as experiments, and how much Crewlight can see differs between them.",
+      },
+      {
+        when: "many windows",
+        text: "Windows 11 is the supported system. The installer is not code-signed, so Windows shows a warning the first time.",
+      },
+      {
+        when: "many mac",
+        text: "macOS is a preview for now. You start it from source.",
+      },
+      {
+        when: "many linux",
+        text: "Linux is a preview for now. You start it from source.",
+      },
+      {
+        when: "many",
+        text: "After you approve something, its entry stays until the command has ended, because no agent reports the approval. The desktop app is in English only.",
+      },
+    ],
+  },
   install: {
     title: "Install",
     copy: "Copy",
     copied: "Copied",
+    routes: { source: "From source", windows: "Windows installer" },
     source: {
-      title: "From source, on Windows, macOS or Linux",
-      lead: "This is the version described on this page. It needs Git and Node.js 22 or newer.",
-      steps: [
-        {
-          text: "Get it and build it.",
-          code: "git clone https://github.com/QianQIUlp/Crewlight.git\ncd Crewlight\ncorepack enable\npnpm install --frozen-lockfile\npnpm build",
-        },
-        {
-          text: "Print the hook settings for Claude Code and merge them into its settings file, keeping what is already there. The command tells you where the file is.",
-          code: "node packages/cli/dist/index.js setup claude-code --print",
-        },
-        {
-          text: "Open the desktop app and start the local service from there.",
-          code: "pnpm desktop:dev",
-        },
-      ],
-      claude: "Claude Code guide",
-      codex: "Codex guide",
-      undo: "To remove it, delete the hook settings you added, the folder you cloned and the saved state, which is in ~/.local/state/crewlight on Linux, ~/Library/Application Support/Crewlight/state on macOS and %LOCALAPPDATA%\\Crewlight\\state on Windows.",
+      lead: "This is the version described on this page, for Windows, macOS and Linux. It needs Git and Node.js 22 or newer.",
+      build: "Get it and build it.",
+      buildCode:
+        "git clone https://github.com/QianQIUlp/Crewlight.git\ncd Crewlight\ncorepack enable\npnpm install --frozen-lockfile\npnpm build",
+      agent: "Connect your agent",
+      claude: {
+        text: "Merge the hook settings that this prints into Claude Code's settings file, and keep what is already there. The output tells you where the file is.",
+        code: "node packages/cli/dist/index.js setup claude-code --print",
+        guide: "Claude Code guide",
+      },
+      codex: {
+        text: "Merge the hook settings that this prints into your Codex configuration, then trust them under /hooks in Codex.",
+        code: "node packages/cli/dist/index.js setup codex-hooks --print",
+        guide: "Codex guide",
+      },
+      open: "Open the desktop app and start the local service from there.",
+      openCode: "pnpm desktop:dev",
     },
+    undoTitle: "How to remove it",
+    undo: "Delete the hook settings you added, the folder you cloned and the saved state, which is in ~/.local/state/crewlight on Linux, ~/Library/Application Support/Crewlight/state on macOS and %LOCALAPPDATA%\\Crewlight\\state on Windows.",
     windows: {
-      title: "Windows installer",
       lead: "Version 0.5.0, a release candidate from August 2026, needs no Node.js. It does not yet include the parallel tracking and the crash recovery shown above.",
       warning:
         "The installer is not code-signed, so Windows warns that the publisher is unknown. Compare its checksum with the .sha256 file on the download page before you run it.",
       code: "Get-FileHash .\\crewlight-v0.5.0-windows-x64-installer.exe",
       action: "Download page of v0.5.0",
     },
-  },
-  fit: {
-    title: "Is it for you?",
-    goodTitle: "A good fit",
-    good: [
-      "You run several Claude Code or Codex sessions on one computer.",
-      "You want to keep the terminal and editor you already use.",
-      "You would rather check a tool's source than trust its website.",
-    ],
-    waitTitle: "Not a good fit yet",
-    wait: [
-      "You run one agent at a time. Its own notification is enough.",
-      "You mainly use Codex with parallel tools. Codex does not report when a batch ends, so a tool starting at the same moment can still hide a question.",
-      "You want the list to react the moment you approve. No agent reports the approval, so the entry stays until the command has ended.",
-      "You need a signed installer, or an app in a language other than English.",
-    ],
   },
   footer: {
     author: "Crewlight is written and maintained by {author}. MIT license.",
@@ -282,8 +355,6 @@ export const en = {
       architecture: "Architecture",
       license: "License",
     },
-    typeface:
-      "Set in {typeface}, the typeface Airbus commissioned for cockpit screens.",
   },
   notFound: {
     title: "There is no page at this address.",
