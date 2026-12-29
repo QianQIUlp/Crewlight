@@ -64,6 +64,11 @@ export class Crew {
     return this.#spool.length;
   }
 
+  /** The events that wait on the disk. */
+  get spool(): AgentEventInput[] {
+    return this.#spool.map(({ input }) => input);
+  }
+
   get saved(): UnfinishedSession[] {
     return JSON.parse(this.#saved) as UnfinishedSession[];
   }

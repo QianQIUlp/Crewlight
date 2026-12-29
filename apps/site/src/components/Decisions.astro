@@ -5,34 +5,31 @@ interface Props {
   copy: Copy["decisions"];
 }
 const { copy } = Astro.props;
-const half = Math.ceil(copy.rows.length / 2);
 ---
 
-<section class="section section--tint" aria-labelledby="decisions-title">
+<section class="section" aria-labelledby="decisions-title">
   <div class="wrap">
-    <div class="intro">
-      <h2 id="decisions-title">{copy.title}</h2>
-      <div>
-        <p>{copy.outro}</p>
-        <p class="link-row">
-          <a href={links.architecture}>{copy.links.architecture}</a>
-          <a href={links.ci}>{copy.links.ci}</a>
-        </p>
-      </div>
-    </div>
-    <div class="ideas">
+    <h2 id="decisions-title">{copy.title}</h2>
+    <dl class="ideas">
       {
-        [copy.rows.slice(0, half), copy.rows.slice(half)].map((rows) => (
-          <div>
-            {rows.map(({ option, reason }) => (
-              <details class="idea" open={option === copy.rows[0]!.option}>
-                <summary>{option}</summary>
-                <p>{reason}</p>
-              </details>
-            ))}
+        copy.rows.map(({ option, reason }) => (
+          <div data-idea>
+            <dt>
+              <span>{option}</span>
+            </dt>
+            <dd>{reason}</dd>
           </div>
         ))
       }
-    </div>
+    </dl>
+    <p>{copy.outro}</p>
+    <p class="link-row">
+      <a href={links.architecture}>{copy.links.architecture}</a>
+      <a href={links.ci}>{copy.links.ci}</a>
+    </p>
   </div>
 </section>
+
+<script>
+  import "../scripts/decisions";
+</script>

@@ -49,21 +49,23 @@ const rows = [
       <h2 id="wall-title">{copy.title}</h2>
       <p>{copy.lead}</p>
     </div>
-    <div class="wall__sides">
-      {
-        sides.map(({ side, title, note, missed }) => (
-          <div data-side={side}>
-            <h3>{title}</h3>
-            <p>{note}</p>
-            <canvas width="600" height="480" aria-hidden="true" />
-            <p class="wall__count" data-count>
-              {count(missed)}
-            </p>
-          </div>
-        ))
-      }
-    </div>
+  </div>
+  <div class="wall__sides">
+    {
+      sides.map(({ side, title, note, missed }) => (
+        <div data-side={side}>
+          <h3>{title}</h3>
+          <p>{note}</p>
+          <canvas width="600" height="480" aria-hidden="true" />
+          <p class="wall__count" data-count>
+            {count(missed)}
+          </p>
+        </div>
+      ))
+    }
+  </div>
 
+  <div class="wrap">
     <div
       class="xray"
       data-xray

@@ -1,6 +1,7 @@
 ---
 import { fill, type Copy } from "../content";
 import { MORNING, planMorning } from "../lib/day";
+import Pieces from "./Pieces.astro";
 
 interface Props {
   copy: Copy["morning"];
@@ -8,98 +9,106 @@ interface Props {
 const { copy } = Astro.props;
 
 const EVERY = 25;
-const SHORTEST = 5;
-const { lanes, waited, answered } = planMorning(EVERY);
-const total = fill(copy.hours, {
-  h: String(Math.floor(waited / 60)),
-  m: String(waited % 60),
-});
-const looks = Array.from({ length: MORNING / SHORTEST }, (_, index) =>
+/** One step of the first line, and the shortest time between two looks. */
+const STEP = 5;
+const LONGEST = 60;
+const { lanes, waited } = planMorning(EVERY);
+const values = {
+  every: fill(copy.every, { n: String(EVERY) }),
+  total: fill(copy.hours, {
+    h: String(Math.floor(waited / 60)),
+    m: String(waited % 60),
+  }),
+};
+const looks = Array.from({ length: MORNING / STEP }, (_, index) =>
   Math.min((index + 1) * EVERY, MORNING),
 );
 ---
 
-<section class="section wrap" aria-labelledby="morning-title">
-  <div class="intro">
-    <h2 id="morning-title">{copy.title}</h2>
-    <p>{copy.lead}</p>
+<section
+  class="morning"
+  aria-labelledby="morning-title"
+  data-morning
+  data-labels={JSON.stringify(copy)}
+>
+  <div class="wrap">
+    <h2 id="morning-title">
+      {
+        (["look", "told"] as const).map((title) => (
+          <span class={`morning__${title}`}>
+            {copy[title].map((line) => (
+              <>
+                <span>
+                  <Pieces text={line} values={values} />
+                </span>{" "}
+              </>
+            ))}
+          </span>
+        ))
+      }
+    </h2>
+    <p class="morning__lead">{copy.lead}</p>
   </div>
 
-  <div class="morning card" data-morning data-labels={JSON.stringify(copy)}>
-    <div class="morning__controls">
-      <fieldset class="switch">
-        <legend class="visually-hidden">{copy.title}</legend>
-        <label>
-          <input type="radio" name="way" value="looks" checked />
-          <span>{copy.without}</span>
-        </label>
-        <label>
-          <input type="radio" name="way" value="crewlight" />
-          <span>{copy.with}</span>
-        </label>
-      </fieldset>
-      <label class="slider">
-        <span data-every>{fill(copy.every, { n: String(EVERY) })}</span>
-        <input
-          type="range"
-          min={SHORTEST}
-          max="60"
-          step="5"
-          value={EVERY}
-          data-interval
-        />
-      </label>
-      <p class="morning__total" role="status">
-        <span>{copy.total}</span>
-        <b data-total>{total}</b>
-        <span data-answered>
-          {fill(copy.answered, { n: String(answered) })}
-        </span>
-      </p>
+  <div class="day">
+    <div class="day__names" aria-hidden="true">
+      {lanes.map(({ id }) => <span>{id}</span>)}
     </div>
-
-    <div class="morning__plan" aria-hidden="true">
+    <div class="day__lanes">
+      {
+        lanes.map(({ id, waits }) => (
+          <svg
+            viewBox={`0 0 ${MORNING} 10`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            data-lane={id}
+          >
+            {waits.map(({ from, to }) => (
+              <rect x={from} width={Math.max(to - from, 0.8)} height="10" />
+            ))}
+          </svg>
+        ))
+      }
       <svg
-        class="morning__looks"
+        class="day__looks"
         viewBox={`0 0 ${MORNING} 10`}
         preserveAspectRatio="none"
+        aria-hidden="true"
         data-looks
       >
         {
           looks.map((at) => (
-            <rect
-              x={at}
-              width="0.5"
-              height="10"
+            <line
+              x1="0"
+              x2="0"
+              y2="10"
+              transform={`translate(${at})`}
               data-off={at >= MORNING || undefined}
             />
           ))
         }
       </svg>
-      {
-        lanes.map(({ id, waits }) => (
-          <div class="morning__lane">
-            <span>{id}</span>
-            <svg
-              viewBox={`0 0 ${MORNING} 10`}
-              preserveAspectRatio="none"
-              data-lane={id}
-            >
-              {waits.map(({ from, to }) => (
-                <rect x={from} width={Math.max(to - from, 0.8)} height="10" />
-              ))}
-            </svg>
-          </div>
-        ))
-      }
-      <div class="morning__scale">
-        <span>{copy.from}</span>
-        <span class="morning__key">{copy.key}</span>
-        <span>{copy.to}</span>
-      </div>
+      <span class="day__flag" aria-hidden="true" data-flag>{values.every}</span>
+      <input
+        class="day__drag"
+        type="range"
+        min="0"
+        max={LONGEST}
+        step={STEP}
+        value={EVERY}
+        aria-label={copy.drag}
+        aria-valuetext={values.every}
+        data-interval
+      />
     </div>
+    <p class="day__scale"><span>{copy.from}</span><span>{copy.to}</span></p>
   </div>
-  <p class="small note">{copy.note}</p>
+
+  <div class="wrap morning__foot">
+    <button class="button" type="button" data-tell hidden>{copy.tell}</button>
+    <p class="small">{copy.note}</p>
+  </div>
+  <p class="visually-hidden" role="status" data-status></p>
 </section>
 
 <script>

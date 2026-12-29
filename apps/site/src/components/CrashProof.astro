@@ -1,5 +1,5 @@
 ---
-import { fill, links, type Copy } from "../content";
+import { links, type Copy } from "../content";
 import { AGENTS } from "../lib/agents";
 
 interface Props {
@@ -12,60 +12,56 @@ const agents = ["web-client", "checkout-api", "billing-worker"].map(
 );
 ---
 
-<section id="crash" class="section section--tint" aria-labelledby="crash-title">
+<section
+  id="crash"
+  class="section crash"
+  aria-labelledby="crash-title"
+  data-crash
+  data-labels={JSON.stringify(demo)}
+>
   <div class="wrap">
     <div class="intro">
       <h2 id="crash-title">{copy.title}</h2>
       <p>{copy.lead}</p>
     </div>
 
-    <div class="crash" data-crash data-labels={JSON.stringify(demo)}>
-      <div class="crash__controls">
-        <button class="button button--solid" type="button" data-kill disabled>
-          {demo.kill}
-        </button>
-        <p role="status" data-message>{demo.up}</p>
-        <button class="link-button" type="button" data-pause hidden>
-          {demo.pause}
-        </button>
-      </div>
-      <div class="crash__agents">
-        <h3>{demo.agents}</h3>
+    <p class="crash__command">
+      <button type="button" lang="en" aria-label={demo.kill} data-kill disabled
+        >pkill -9 -f crewlight</button
+      >
+    </p>
+    <p class="crash__message" role="status" data-message>{demo.up}</p>
+
+    <div class="scene" data-scene>
+      <div class="scene__agents" lang="en">
         {
           agents.map(({ id, agent }) => (
-            <p class="sender" data-agent={id}>
-              <b>{id}</b>
-              <span>{agent}</span>
+            <p data-agent={id}>
+              <b>{id}</b> {agent}
               <code data-sent />
             </p>
           ))
         }
       </div>
-      <div class="crash__app">
-        <h3>{demo.app}</h3>
-        <div
-          class="companion"
-          data-companion
-          data-expanded
-          data-title={demo.companion}
-        >
-        </div>
+      <div
+        class="companion"
+        data-companion
+        data-expanded
+        data-title={demo.companion}
+      >
       </div>
-      <div class="crash__disk">
-        <h3>{demo.disk}</h3>
-        <p class="file" data-saved>
-          <code>sessions-3768.json</code>
-          <span data-saved-count>{fill(demo.saved, { n: "3" })}</span>
-        </p>
-        <div class="file" data-spool>
-          <code>spool-3768/</code>
-          <span data-spool-count>{fill(demo.spooled, { n: "0" })}</span>
-          <div class="file__pile" aria-hidden="true" data-pile></div>
-        </div>
+      <div class="scene__disk" lang="en" aria-hidden="true">
+        <pre data-saved><b>sessions-3768.json</b>
+<span data-saved-list /></pre>
+        <pre data-spool><b>spool-3768/</b>
+<span data-spool-list /></pre>
       </div>
     </div>
+    <button class="link-button" type="button" data-pause hidden>
+      {demo.pause}
+    </button>
 
-    <ul class="facts">
+    <ul class="columns">
       {copy.facts.map((fact) => <li>{fact}</li>)}
     </ul>
 

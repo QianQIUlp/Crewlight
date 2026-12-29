@@ -1,40 +1,61 @@
 ---
-import { links, type Copy } from "../content";
-import Choice from "./Choice.astro";
+import { links, pieces, type Copy } from "../content";
 import CodeBlock from "./CodeBlock.astro";
 
 interface Props {
-  copy: Copy["install"];
+  copy: Copy;
 }
-const { copy } = Astro.props;
-const { source, windows, routes } = copy;
+const { fit, install: copy } = Astro.props.copy;
+const { source, windows } = copy;
 const labels = { copy: copy.copy, copied: copy.copied };
 const agents = [
   { value: "claude", ...source.claude, href: links.setupClaude },
   { value: "codex", ...source.codex, href: links.setupCodex },
+  { value: "other", ...source.other, href: links.integrations },
 ];
+const choices: Record<string, (keyof typeof fit.answers)[]> = {
+  count: ["many", "one"],
+  agent: ["claude", "codex", "other"],
+  system: ["windows", "mac", "linux"],
+};
 ---
 
 <section
   id="install"
-  class="section section--tint"
+  class="section install"
   aria-labelledby="install-title"
+  data-choices
 >
-  <div class="wrap install" data-choices>
-    <div class="install__head">
-      <h2 id="install-title">{copy.title}</h2>
-      <Choice
-        name="route"
-        title={copy.title}
-        quiet
-        options={[
-          { value: "source", label: routes.source },
-          { value: "windows", label: routes.windows },
-        ]}
-      />
+  <div class="wrap">
+    <h2 id="install-title">{copy.title}</h2>
+    <p class="install__me">
+      {
+        pieces(fit.sentence).map(({ text, word, name, mark }) => (
+          <>
+            {text}
+            {name && (
+              <span class="keep">
+                {word}
+                <select
+                  name={name}
+                  aria-label={fit.questions[name as keyof typeof fit.questions]}
+                >
+                  {choices[name]!.map((value) => (
+                    <option value={value}>{fit.answers[value]}</option>
+                  ))}
+                </select>
+                {mark}
+              </span>
+            )}
+          </>
+        ))
+      }
+    </p>
+    <div class="install__notes" role="status">
+      {fit.notes.map(({ when, text }) => <p data-for={when}>{text}</p>)}
     </div>
 
-    <div class="install__route" data-for="source">
+    <div class="install__route">
       <p>{source.lead}</p>
       <ol>
         <li>
@@ -42,14 +63,7 @@ const agents = [
           <CodeBlock code={source.buildCode} labels={labels} />
         </li>
         <li>
-          <Choice
-            name="hooks"
-            title={source.agent}
-            options={[
-              { value: "claude", label: "Claude Code" },
-              { value: "codex", label: "Codex" },
-            ]}
-          />
+          <p>{source.agent}</p>
           {
             agents.map(({ value, text, code, guide, href }) => (
               <div data-for={value}>
@@ -69,17 +83,14 @@ const agents = [
     </div>
 
     <div class="install__route" data-for="windows">
+      <h3>{windows.title}</h3>
       <p>{windows.lead}</p>
       <p>{windows.warning}</p>
       <CodeBlock code={windows.code} labels={labels} />
-      <p>
-        <a class="button button--solid" href={links.release}>
-          {windows.action}
-        </a>
-      </p>
+      <p><a href={links.release}>{windows.action}</a></p>
     </div>
 
-    <details class="fold">
+    <details>
       <summary>{copy.undoTitle}</summary>
       <p>{copy.undo}</p>
     </details>

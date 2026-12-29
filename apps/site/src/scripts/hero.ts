@@ -14,7 +14,7 @@ const TICK_MS = 100;
 /** A visitor who does not play along gets to see the answer. */
 const REVEAL_AFTER_MS = 14_000;
 const NEXT_QUESTION_MS = 6_500;
-const LINES_KEPT = 9;
+const LINES_KEPT = 24;
 
 type Labels = Copy["stage"];
 
@@ -36,8 +36,8 @@ class Terminal {
     this.#hooks = new AgentHooks(crew, this.id);
     this.#window = window;
     this.#lines = window.querySelector("[data-lines]")!;
-    // The server has already printed the first jobs.
-    this.#job = 2;
+    // The server has already printed every job once.
+    this.#job = 0;
     this.#wait = 300 + index * 430;
 
     const now = Date.now();
@@ -107,16 +107,14 @@ class Terminal {
     this.#wait = 2_100;
   }
 
-  raise(): void {
-    for (const other of document.querySelectorAll("[data-terminal]")) {
-      other.toggleAttribute("data-front", other === this.#window);
-    }
+  light(on: boolean): void {
+    this.#window.toggleAttribute("data-lit", on);
   }
 
   refuse(): void {
     if (!calm) {
       this.#window.animate(
-        { translate: ["0", "-5px", "4px", "-2px", "0"] },
+        { translate: ["0", "-6px", "5px", "-2px", "0"] },
         { duration: 280 },
       );
     }
@@ -170,12 +168,13 @@ function start(root: HTMLElement): void {
     setText(message, fill(text, values));
   }
 
-  /** The page glows with the companion, which only knows what hooks reported. */
+  /** The light follows Crewlight, which only knows what the hooks reported. */
   function light(): void {
-    const lit = crew.waiting().length > 0;
-    companion.toggleAttribute("data-lit", lit);
-    root.toggleAttribute("data-lit", lit && on);
-    document.body.dataset.lamp = lit ? "on" : "off";
+    const waiting = crew.waiting();
+    for (const terminal of terminals) {
+      terminal.light(on && waiting.includes(terminal.id));
+    }
+    document.body.dataset.lamp = waiting.length > 0 ? "on" : "off";
   }
 
   function switchTo(value: boolean): void {
@@ -204,7 +203,6 @@ function start(root: HTMLElement): void {
   }
 
   function look(terminal: Terminal): void {
-    terminal.raise();
     if (on || !asking()) {
       return;
     }

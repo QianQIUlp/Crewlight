@@ -1,5 +1,4 @@
 Noto Sans CJK SC: Copyright 2014-2021 Adobe (http://www.adobe.com/).
-Noto Sans Mono: Copyright 2015 Google LLC. All Rights Reserved.
 
 The .woff2 files are subsets made with apps/site/scripts/subset-fonts.py.
 

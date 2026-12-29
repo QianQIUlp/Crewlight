@@ -1,9 +1,10 @@
 ---
 import "../styles/global.css";
 
-import regularFont from "../assets/fonts/rubik-latin-400-normal.woff2?url";
-import mediumFont from "../assets/fonts/rubik-latin-500-normal.woff2?url";
+import regularFont from "../assets/fonts/crewlight-sans-400.woff2?url";
+import boldFont from "../assets/fonts/crewlight-sans-600.woff2?url";
 import chineseRegularFont from "../assets/fonts/noto-sans-sc-400-subset.woff2?url";
+import chineseBoldFont from "../assets/fonts/noto-sans-sc-700-subset.woff2?url";
 import type { Locale } from "../content";
 
 interface Props {
@@ -27,7 +28,11 @@ const canonical = new URL(Astro.url.pathname, site);
 const englishUrl = new URL("/", site);
 const chineseUrl = new URL("/zh/", site);
 const socialImage = new URL(zh ? "/og-zh.png" : "/og.png", site);
-const fonts = [regularFont, mediumFont, ...(zh ? [chineseRegularFont] : [])];
+const fonts = [
+  regularFont,
+  boldFont,
+  ...(zh ? [chineseRegularFont, chineseBoldFont] : []),
+];
 ---
 
 <!doctype html>

@@ -29,19 +29,17 @@ function start(demo: HTMLElement): void {
   const find = <Type extends Element>(name: string) =>
     demo.querySelector<Type>(`[data-${name}]`)!;
   const slider = find<HTMLInputElement>("time");
-  const button = find<HTMLButtonElement>("play");
-  const tracks = [...demo.querySelectorAll<HTMLElement>("[data-done]")];
-  const head = find<HTMLElement>("head");
+  const section = demo.closest("section")!;
+  const button = section.querySelector<HTMLButtonElement>("[data-play]")!;
+  const event = section.querySelector("[data-event]")!;
   let playing = 0;
 
   function show(time: number): void {
     const frame = frames.findLast(({ at }) => at <= time) ?? frames[0]!;
     slider.value = String(time);
-    for (const track of tracks) {
-      track.style.clipPath = `inset(0 ${100 - time}% 0 0)`;
-    }
-    head.style.left = `${time}%`;
-    setText(find("event"), frame.event);
+    demo.style.setProperty("--time", `${time}%`);
+    setText(event, frame.event);
+    slider.ariaValueText = frame.event;
     setText(find("last-event"), frame.lastEvent);
     setText(find("crewlight"), frame.crewlight);
     setText(find("read"), frame.read);

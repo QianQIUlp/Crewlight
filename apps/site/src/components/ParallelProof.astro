@@ -11,7 +11,7 @@ const { parallel } = copy;
 const { demo } = parallel;
 
 /** Where on the time line each event of the example happens, in percent. */
-const AT = [3, 17, 34, 55, 94];
+const AT = [0, 17, 34, 55, 94];
 const STOP = 68;
 
 const { lastEvent, crewlight } = traceStatuses();
@@ -38,78 +38,72 @@ const data = JSON.stringify({
 });
 ---
 
-<section id="parallel" class="section wrap" aria-labelledby="parallel-title">
-  <div class="intro">
+<section id="parallel" class="section" aria-labelledby="parallel-title">
+  <div class="wrap intro">
     <h2 id="parallel-title">{parallel.title}</h2>
     <p>{parallel.lead}</p>
   </div>
 
-  <div class="parallel" data-parallel data-frames={data} data-wrong data-asking>
-    <div class="tracks card">
-      <div class="tracks__lanes" aria-hidden="true">
-        {
-          ["Read", "Bash"].map((tool) => (
-            <div class="track">
-              <span>{tool}</span>
-              <div class={`track__line track__line--${tool.toLowerCase()}`}>
-                <i />
-                <i data-done>{tool === "Bash" && <b>{demo.asking}</b>}</i>
-              </div>
-            </div>
-          ))
-        }
-        <div class="track__head"><i data-head></i></div>
+  <div class="run" data-parallel data-frames={data} data-wrong data-asking>
+    <div class="run__tools" aria-hidden="true">
+      <div class="run__bar run__bar--read">
+        <i data-name="Read"></i><i data-done data-name="Read"></i>
       </div>
-      <label class="tracks__time">
-        <span class="visually-hidden">{demo.label}</span>
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value={STOP}
-          step="any"
-          data-time
-        />
-      </label>
-      <div class="tracks__controls">
-        <button class="button button--solid" type="button" data-play hidden>
-          {demo.allow}
-        </button>
-        <p class="tracks__event" role="status" data-event>{shown.event}</p>
+      <div class="run__bar run__bar--bash">
+        <i data-name="Bash"></i>
+        <i data-done data-name="Bash"><b>{demo.asking}</b></i>
       </div>
     </div>
-
-    <div class="views">
-      <div class="view view--last">
-        <h3>{demo.lastEvent}</h3>
-        <p class="view__row">
-          <span class="lamp"></span>
-          <b>checkout-api</b>
-          <span data-last-event>{shown.lastEvent}</span>
-        </p>
-        <p class="view__wrong">{demo.wrong}</p>
-      </div>
-      <div class="view view--crewlight">
-        <h3>{demo.crewlight}</h3>
-        <p class="view__row">
-          <span class="lamp"></span>
-          <b>checkout-api</b>
-          <span data-crewlight>{shown.crewlight}</span>
-        </p>
-        <dl class="ledger" aria-label={demo.ledger}>
-          <div><dt>Read</dt><dd data-read>{shown.read}</dd></div>
-          <div><dt>Bash</dt><dd data-bash>{shown.bash}</dd></div>
-        </dl>
+    <div class="run__view run__view--last">
+      <p class="wrap">
+        <span>{demo.lastEvent}</span>
+        <strong data-last-event>{shown.lastEvent}</strong>
+        <span class="run__wrong">{demo.wrong}</span>
+      </p>
+      <div class="run__bar" aria-hidden="true">
+        <i></i><i data-done><b></b><s></s></i>
       </div>
     </div>
+    <div class="run__view run__view--crewlight">
+      <p class="wrap">
+        <span>{demo.crewlight}</span>
+        <strong data-crewlight>{shown.crewlight}</strong>
+        <span class="run__ledger">
+          {demo.ledger}
+          <span>Read <b data-read>{shown.read}</b></span>
+          <span>Bash <b data-bash>{shown.bash}</b></span>
+        </span>
+      </p>
+      <div class="run__bar" aria-hidden="true">
+        <i></i><i data-done><b></b></i>
+      </div>
+    </div>
+    <input
+      class="run__drag"
+      type="range"
+      min="0"
+      max="100"
+      value={STOP}
+      step="any"
+      aria-label={demo.label}
+      aria-valuetext={shown.event}
+      data-time
+    />
   </div>
 
-  <div class="mechanism">
-    <p>{parallel.mechanism}</p>
-    <p class="link-row">
-      <a href={links.concurrencyDecision}>{parallel.decision}</a>
-      <a href={links.concurrencyTest}>{parallel.test}</a>
-    </p>
+  <div class="wrap">
+    <div class="run__foot">
+      <button class="button" type="button" data-play hidden>{demo.allow}</button
+      >
+      <p role="status" data-event>{shown.event}</p>
+    </div>
+    <div class="intro mechanism">
+      <p>{parallel.mechanism}</p>
+      <p class="link-row">
+        <a href={links.concurrencyDecision}>{parallel.decision}</a>
+        <a href={links.concurrencyTest}>{parallel.test}</a>
+      </p>
+    </div>
   </div>
 </section>
 

@@ -7,6 +7,10 @@ import { calm, playWhileVisible, setText, whenSeen } from "./motion";
 const TICK_MS = 1_100;
 /** The three agents of this section. The second one waits for the user. */
 const IDS = ["web-client", "checkout-api", "billing-worker"];
+const COMMANDS = {
+  kill: "pkill -9 -f crewlight",
+  restart: "crewlight daemon --dashboard",
+};
 
 const root = document.querySelector<HTMLElement>("[data-crash]");
 if (root) {
@@ -21,6 +25,7 @@ function start(demo: HTMLElement): void {
   const message = find("message");
   const app = find("companion");
   const queue = find("spool");
+  const scene = find("scene");
 
   const crew = new Crew(AGENTS);
   const workers = IDS.map((id) => ({
@@ -63,7 +68,7 @@ function start(demo: HTMLElement): void {
   }
 
   function fly(from: Element, to: Element): void {
-    const base = demo.getBoundingClientRect();
+    const base = scene.getBoundingClientRect();
     const [start, end] = [from, to].map((element) => {
       const box = element.getBoundingClientRect();
       return {
@@ -73,7 +78,7 @@ function start(demo: HTMLElement): void {
     });
     const dot = document.createElement("span");
     dot.className = "parcel";
-    demo.append(dot);
+    scene.append(dot);
     const at = ({ x, y }: { x: number; y: number }) => `${x}px ${y}px`;
     dot
       .animate(
@@ -89,25 +94,37 @@ function start(demo: HTMLElement): void {
 
   function show(): void {
     demo.toggleAttribute("data-down", !crew.running);
-    setText(
-      find("saved-count"),
-      fill(labels.saved, { n: String(crew.saved.length) }),
+    list(
+      find("saved-list"),
+      crew.saved.map(({ session, turn, work }) => [
+        session.projectPath!,
+        // The file keeps an open question apart from the turn it stops.
+        work?.scopes.some(({ waits }) => waits.length > 0)
+          ? "waiting_permission"
+          : turn.status,
+      ]),
     );
-    setText(
-      find("spool-count"),
-      fill(labels.spooled, { n: String(crew.spooled) }),
+    list(
+      find("spool-list"),
+      crew.spool.map(({ projectPath, title }) => [projectPath!, title!]),
     );
-    const files = Math.min(crew.spooled, 24);
-    const pile = find("pile");
-    while (pile.children.length < files) {
-      pile.append(document.createElement("i"));
-    }
-    while (pile.children.length > files) {
-      pile.lastElementChild!.remove();
-    }
     if (!crew.running) {
       setText(message, fill(labels.down, { n: String(crew.spooled) }));
     }
+  }
+
+  /** What is in the file, one line each. Old lines keep their elements. */
+  function list(file: HTMLElement, lines: [string, string][]): void {
+    while (file.children.length > lines.length) {
+      file.lastElementChild!.remove();
+    }
+    lines.forEach(([folder, text], index) => {
+      const line =
+        file.children[index] ?? file.appendChild(document.createElement("i"));
+      const name = folder.replace("/work/", "");
+      line.toggleAttribute("data-lit", text === "waiting_permission");
+      setText(line, `${name.padEnd(15)}${text}`);
+    });
   }
 
   function advance(): void {
@@ -134,13 +151,15 @@ function start(demo: HTMLElement): void {
     if (crew.running) {
       killedAt = Date.now();
       crew.kill();
-      setText(kill, labels.restart);
+      setText(kill, COMMANDS.restart);
+      kill.ariaLabel = labels.restart;
       show();
       return;
     }
     const replayed = crew.spooled;
     crew.restart();
-    setText(kill, labels.kill);
+    setText(kill, COMMANDS.kill);
+    kill.ariaLabel = labels.kill;
     show();
     if (!calm) {
       fly(find("saved"), app);

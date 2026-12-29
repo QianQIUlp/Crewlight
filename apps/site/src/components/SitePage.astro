@@ -5,7 +5,6 @@ import { assertGlyphs } from "../lib/chinese-font";
 import AppTour from "./AppTour.astro";
 import CrashProof from "./CrashProof.astro";
 import Decisions from "./Decisions.astro";
-import Fit from "./Fit.astro";
 import Hero from "./Hero.astro";
 import Install from "./Install.astro";
 import Morning from "./Morning.astro";
@@ -36,8 +35,7 @@ if (locale === "zh") {
     <CrashProof copy={copy.crash} />
     <Privacy copy={copy.privacy} />
     <Decisions copy={copy.decisions} />
-    <Fit copy={copy.fit} />
-    <Install copy={copy.install} />
+    <Install copy={copy} />
   </main>
   <SiteFooter copy={copy} />
 </BaseLayout>

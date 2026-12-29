@@ -10,7 +10,30 @@ const { copy } = Astro.props;
 ---
 
 <div class="stage" data-stage data-labels={JSON.stringify(copy)}>
-  <div class="stage__bar">
+  <div class="hero__text wrap">
+    <div>
+      <slot />
+    </div>
+    <div class="floating">
+      <p data-invitation>
+        {copy.invitation}<br />
+        <button class="act" type="button" data-turn-on>{copy.turnOn}</button>
+      </p>
+      <div class="companion" data-companion data-title={copy.companion} hidden>
+      </div>
+      <noscript>
+        <img
+          class="companion"
+          src={companionPicture.src}
+          width={companionPicture.width}
+          height={companionPicture.height}
+          alt={copy.companion}
+        />
+      </noscript>
+    </div>
+  </div>
+
+  <div class="stage__bar wrap">
     <p role="status" data-message>{copy.find}</p>
     <span class="stage__clock" aria-hidden="true" data-clock></span>
     <button class="link-button" type="button" data-turn-off hidden>
@@ -21,7 +44,7 @@ const { copy } = Astro.props;
     </button>
   </div>
 
-  <div class="desk" role="group" aria-label={copy.label}>
+  <div class="terminals" role="group" aria-label={copy.label}>
     {
       AGENTS.map(({ id, agent, jobs, question }) => (
         <article class="terminal" data-terminal={id}>
@@ -30,7 +53,7 @@ const { copy } = Astro.props;
             <span>{agent}</span>
           </h2>
           <div class="terminal__lines" lang="en" data-lines>
-            {jobs.slice(0, 2).map(({ tool, detail, result }) => (
+            {jobs.map(({ tool, detail, result }) => (
               <>
                 <p class="job">{`${tool} ${detail}`}</p>
                 <p class="result">{result}</p>
@@ -54,29 +77,9 @@ const { copy } = Astro.props;
         </article>
       ))
     }
-
-    <div class="floating">
-      <div class="invitation" data-invitation>
-        <p>{copy.invitation}</p>
-        <button class="button button--solid" type="button" data-turn-on>
-          {copy.turnOn}
-        </button>
-      </div>
-      <div class="companion" data-companion data-title={copy.companion} hidden>
-      </div>
-      <noscript>
-        <img
-          class="companion"
-          src={companionPicture.src}
-          width={companionPicture.width}
-          height={companionPicture.height}
-          alt={copy.companion}
-        />
-      </noscript>
-    </div>
   </div>
 </div>
-<p class="small stage__note">{copy.note}</p>
+<p class="small wrap stage__note">{copy.note}</p>
 
 <template id="question-template">
   <div class="question" data-question>

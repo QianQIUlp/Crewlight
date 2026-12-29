@@ -1,40 +1,45 @@
 ---
 import companionPicture from "../assets/screens/companion-open.webp";
 import desktopPicture from "../assets/screens/desktop.webp";
-import { links, type Copy } from "../content";
+import { links, pieces, type Copy } from "../content";
 
 interface Props {
   copy: Copy["app"];
 }
 const { copy } = Astro.props;
+const verbs: Record<string, string> = {
+  ask: copy.ask,
+  fail: copy.fail,
+  finish: copy.finish,
+  allow: copy.allow,
+};
 ---
 
-<section id="app" class="section section--tint" aria-labelledby="app-title">
+<section id="app" class="section app" aria-labelledby="app-title">
   <div
     class="wrap"
     data-app
     data-labels={JSON.stringify({ pause: copy.pause, resume: copy.resume })}
   >
-    <div class="intro">
-      <h2 id="app-title">{copy.title}</h2>
-      <p>{copy.lead}</p>
-    </div>
-
-    <div class="tools">
-      <button class="button" type="button" data-ask disabled>{copy.ask}</button>
-      <button class="button" type="button" data-fail disabled>
-        {copy.fail}
-      </button>
-      <button class="button" type="button" data-finish disabled>
-        {copy.finish}
-      </button>
-      <button class="button button--solid" type="button" data-allow disabled>
-        {copy.allow}
-      </button>
-      <button class="link-button" type="button" data-pause hidden>
-        {copy.pause}
-      </button>
-    </div>
+    <h2 id="app-title">{copy.title}</h2>
+    <p class="app__lead">{copy.lead}</p>
+    <p class="app__act">
+      {
+        pieces(copy.act).map(({ text, name, mark }) => (
+          <>
+            {text}
+            {name && (
+              <span class="keep">
+                <button class="act" type="button" data-act={name} disabled>
+                  {verbs[name]}
+                </button>
+                {mark}
+              </span>
+            )}
+          </>
+        ))
+      }
+    </p>
 
     <div class="windows">
       <div class="windows__desktop" data-desktop data-title={copy.desktop}>
@@ -61,27 +66,30 @@ const { copy } = Astro.props;
         />
       </div>
     </div>
-    <p class="small note windows__small">{copy.small}</p>
-    <p class="note">{copy.order}</p>
-
-    <div class="support">
-      <h3>{copy.supportTitle}</h3>
-      <ul>
-        {
-          copy.support.map((line) => {
-            const [before, after] = line.split("{code}");
-            return (
-              <li>
-                {before}
-                {after !== undefined && <code>{copy.supportCode}</code>}
-                {after}
-              </li>
-            );
-          })
-        }
-      </ul>
-      <p><a href={links.integrations}>{copy.supportLink}</a></p>
+    <div class="app__foot">
+      <p class="small windows__small">{copy.small}</p>
+      <p>{copy.order}</p>
+      <button class="link-button" type="button" data-pause hidden>
+        {copy.pause}
+      </button>
     </div>
+
+    <ul class="columns">
+      {
+        copy.support.map((line) => (
+          <li>
+            {pieces(line).map(({ text, name, mark }) => (
+              <>
+                {text}
+                {name && <code>{copy.supportCode}</code>}
+                {mark}
+              </>
+            ))}
+          </li>
+        ))
+      }
+    </ul>
+    <p><a href={links.integrations}>{copy.supportLink}</a></p>
   </div>
 </section>
 

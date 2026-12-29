@@ -8,7 +8,11 @@ export function assertGlyphs(text: string): void {
   const covered = new Set(glyphs);
   const missing = new Set(
     [...text].filter(
-      (character) => character > "\u2000" && !covered.has(character),
+      (character) =>
+        character > "\u2000" &&
+        // An invisible place to break a line needs no glyph.
+        character !== "\u200b" &&
+        !covered.has(character),
     ),
   );
   if (missing.size > 0) {

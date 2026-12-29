@@ -28,11 +28,13 @@ function start(section: HTMLElement): void {
     pause: string;
     resume: string;
   };
+  const act = (name: string) =>
+    section.querySelector<HTMLButtonElement>(`[data-act="${name}"]`)!;
   const buttons = {
-    ask: find<HTMLButtonElement>("ask"),
-    fail: find<HTMLButtonElement>("fail"),
-    finish: find<HTMLButtonElement>("finish"),
-    allow: find<HTMLButtonElement>("allow"),
+    ask: act("ask"),
+    fail: act("fail"),
+    finish: act("finish"),
+    allow: act("allow"),
   };
 
   const crew = new Crew(AGENTS);
