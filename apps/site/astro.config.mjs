@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineConfig } from "astro/config";
 
-const site = process.env.SITE_URL ?? "https://crewlight.qiu.works";
+const site = process.env.SITE_URL ?? "https://crewlight.qianqiulp.com";
 const packages = fileURLToPath(new URL("../../packages", import.meta.url));
 
 export default defineConfig({
